@@ -18,7 +18,7 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | T10 | Rétablir la version précédente | Ancien rendu retrouvé, site et base toujours fonctionnels | **Réussi le 27/11/2026** : `git revert`, version 1.0.0 en ligne, données intactes |
 | T11 | Consulter Grafana | Mesures hôte/conteneurs et contrôle HTTP présents | **Réussi le 03/12/2026** : VM `JCORP-APP01`, contrôle HTTP du site et une section par serveur de jeu dans le tableau JCorp ; conteneurs de Dokploy non suivis un par un |
 | T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | À faire |
-| T13 | Déployer le serveur Minecraft dans Dokploy | Conteneur sain, port 25565 joignable | **Réussi le 03/12/2026**, par le provisionneur plutôt que Dokploy : conteneur `cp-mc-f6898d` sain, port 25565 joignable depuis le poste |
+| T13 | Déployer le serveur Minecraft dans Dokploy | Conteneur sain, port 25565 joignable | **Réussi le 03/12/2026**, par le provisionneur plutôt que Dokploy : conteneur `cp-mc-f6898d` sain, port 25565 joignable depuis le poste ; rejoué de bout en bout le même jour avec `mc-582d39` (en ligne en 64 s, protocole Minecraft vérifié) |
 | T14 | Se connecter au serveur depuis un client Minecraft | Connexion réussie au monde de démonstration | À faire : port joignable et console fonctionnelle, connexion d'un vrai client Minecraft à effectuer |
 | T15 | Observer la mémoire de la VM avec le jeu actif | Marge suffisante ou passage à 6 Go justifié par les mesures | **Fait le 03/12/2026** : 2,5 Gio libres seulement avant tout serveur, VM passée à 10 Gio ; un serveur Minecraft utilise 1,9 Gio |
 

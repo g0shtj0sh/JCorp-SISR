@@ -408,7 +408,46 @@ Commande d'un serveur Minecraft de 8 Go sur le site, le 3 décembre 2026 : comma
 
 ![Liste des serveurs du compte de démonstration](images/43-liste-serveurs-reels.png)
 
-Le serveur `mc-f6898d` reste en service pour la démonstration. Le provisionneur a aussi été testé seul : un serveur Unturned s'est installé en 4 min 30 s puis a été supprimé, conteneur et données compris.
+Le serveur `mc-f6898d` a servi à la démonstration jusqu'au second test, qui l'a supprimé. Le provisionneur a aussi été testé seul : un serveur Unturned s'est installé en 4 min 30 s puis a été supprimé, conteneur et données compris.
+
+### Second test de bout en bout, de la suppression à Grafana
+
+Le 3 décembre 2026 à 12:08, le parcours complet est rejoué comme un client, dans un navigateur Edge sans interface piloté par script : le navigateur intégré à l'outil de travail bloquait les fichiers CSS et JS du site.
+
+| Étape | Résultat observé |
+| --- | --- |
+| Suppression de `mc-f6898d` depuis le panel (*Paramètres*, *Supprimer le serveur*, confirmation) | Conteneur et dossier `/srv/checkpoint/mc-f6898d` supprimés, le panel répond 404 |
+| Fiche Minecraft, formulaire, cases CGV et exécution immédiate, paiement simulé | Commande `CP-4CAB48EE`, facture `F-2026-07D2A7`, page de confirmation |
+| Création | Serveur `mc-582d39`, port 25566, **en ligne 64 s après le paiement** |
+| Joignabilité | Requête d'état du protocole Minecraft depuis le poste d'administration : Paper 26.3, description « Test A-Z Checkpoint », 0/20 joueurs, réponse en 11 ms |
+| Console | `say Test A-Z depuis le panel Checkpoint` affiché par le jeu ; `list` → « There are 0 of a max of 20 players online » |
+| Arrêter, Démarrer, Redémarrer | État `arrete` en 4 s, `en_ligne` en 57 s puis en 55 s ; les cinq ordres de la file sont `faite` |
+| Espace client | Accueil, liste des serveurs, factures et activité à jour |
+| Supervision | `mc-582d39` apparu seul dans Prometheus et dans le tableau Grafana JCorp |
+
+![Commande confirmée avec sa facture](images/46-test-az-commande-confirmee.png)
+
+![Console du serveur : say et list exécutés depuis le panel](images/47-test-az-console.png)
+
+![Espace client après correction : deux serveurs, 25,98 € par mois](images/48-test-az-espace-client.png)
+
+### Incident — Port non libéré par la suppression d'un serveur
+
+**Symptôme :** un serveur commandé pendant la suppression de `mc-f6898d` passe aussitôt en erreur : *duplicate key value violates unique constraint "serveurs_port_key"*, port 25565.
+
+**Cause :** le provisionneur cherche un port libre parmi les serveurs non supprimés, mais la ligne du serveur supprimé gardait son port, et la colonne `port` est unique. Le port était donc jugé libre puis refusé par la base.
+
+**Correction :** la suppression remet le port à vide (`port=None`). Les lignes déjà supprimées sont corrigées en base, puis le serveur en erreur, `mc-e9ae58`, est repassé à l'état `creation` : il est en ligne sur le port 25565.
+
+**Leçon :** une règle d'unicité en base doit suivre la même logique que le code qui choisit les valeurs.
+
+### Incident — Abonnement d'un serveur supprimé encore compté
+
+**Symptôme :** l'accueil de l'espace client affichait 38,97 € par mois pour deux serveurs, et Grafana le même revenu.
+
+**Cause :** le total additionnait toutes les factures payées, y compris celle du serveur supprimé.
+
+**Correction :** une facture porte maintenant l'indication *actif* (serveur non supprimé) ; l'accueil et l'exporteur Prometheus ne comptent que les abonnements en cours, et une commande de jeu sans serveur, comme l'ancienne commande Valheim, n'est plus comptée. Les factures restent dans l'historique. Résultat : 25,98 € pour deux serveurs.
 
 ### Incident — Console encombrée par le comptage des joueurs
 
@@ -519,7 +558,7 @@ sudo systemctl reload prometheus
 
 ### Limites
 
-- Le revenu affiché est le total mensuel des commandes payées ; il compte encore une ancienne commande Valheim passée avant le retrait de ce jeu.
+- Le revenu affiché est celui des abonnements en cours : serveurs non supprimés et offres sans serveur de jeu.
 - Les conteneurs de Dokploy (site, base) ne sont pas suivis un par un ; seuls la VM, le site par HTTP et les serveurs de jeu le sont.
 - Aucune alerte Discord n'est encore réglée sur ces mesures, voir le test T12.
 - Le lien public du tableau n'affiche aucune donnée, sur les anciennes sections comme sur les nouvelles.
