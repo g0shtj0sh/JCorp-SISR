@@ -357,7 +357,7 @@ Jusqu'ici, le panel simulait un serveur dans la page. Le 3 décembre 2026, l'ach
 
 ### Catalogue réduit
 
-Seuls quatre jeux sont vendus : **Minecraft, FiveM, Unturned et Garry's Mod**. Palworld, Hytale, RedM, Satisfactory et Arma Reforger passent en « bientôt disponible » ; GTA 6, SixM, Farming Simulator 25, Terraria, ARK: Survival Ascended, ARK: Survival Evolved, 7 Days to Die, Valheim, DayZ et Rust sont retirés. Le retrait du code supprime leurs fiches en base au déploiement suivant.
+Seuls quatre jeux sont vendus : **Minecraft, FiveM, Unturned et Garry's Mod**. Satisfactory et Arma Reforger passent en « bientôt disponible » ; GTA 6, SixM, Palworld, Hytale, RedM, Farming Simulator 25, Terraria, ARK: Survival Ascended, ARK: Survival Evolved, 7 Days to Die, Valheim, DayZ et Rust sont retirés. Le retrait du code supprime leurs fiches en base au déploiement suivant.
 
 ### Architecture : le site n'accède jamais à Docker
 
