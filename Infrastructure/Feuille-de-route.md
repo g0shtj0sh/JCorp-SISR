@@ -1,6 +1,6 @@
 # Feuille de route JCorp
 
-**Statut : réalisation engagée, mis à jour le 27 novembre 2026.** Cette feuille de route décrit les travaux acceptés pour les AP 1 et AP 2. Les deux VM Linux prévues sont créées et contrôlées depuis le 12 novembre 2026 ; GLPI et la supervision sont installés sur `JCORP-SRV01`  ; Dokploy est installé sur `JCORP-APP01` depuis le 26 novembre 2026 et y déploie le site Checkpoint.
+**Statut : réalisation engagée, mis à jour le 3 décembre 2026.** Cette feuille de route décrit les travaux acceptés pour les AP 1 et AP 2. Les deux VM Linux prévues sont créées et contrôlées depuis le 12 novembre 2026 ; GLPI et la supervision sont installés sur `JCORP-SRV01`  ; Dokploy est installé sur `JCORP-APP01` depuis le 26 novembre 2026 et y déploie le site Checkpoint.
 
 ## 1. Ordre de réalisation
 
@@ -22,7 +22,7 @@
 | VM prévue | Services | VMID proposé | Nom proposé | IP proposée | Ressources de départ retenues |
 | --- | --- | --- | --- | --- | --- |
 | Services AP 1 | GLPI, MariaDB, Grafana, Prometheus | 705 | JCORP-SRV01 | 10.2.101.153/24 | 2 vCPU, 4 Gio RAM (4096 Mio), disque 40 Gio |
-| Hébergement AP 2 | Docker, Dokploy, site et base du site | 706 | JCORP-APP01 | 10.2.101.154/24 | 4 vCPU, 4 Gio RAM (4096 Mio), disque 60 Gio ; passage à 6 Gio (6144 Mio) si les mesures ou les builds le nécessitent |
+| Hébergement AP 2 | Docker, Dokploy, site et base du site, serveurs de jeu | 706 | JCORP-APP01 | 10.2.101.154/24 | 4 vCPU, 10 Gio RAM depuis le 3 décembre 2026 (4 Gio à la création), disque 60 Gio |
 
 **Ces deux VM ont été créées le 12 novembre 2026**, conformément à ce tableau. Les tailles retenues étaient des budgets de départ pour un petit laboratoire, pas des exigences officielles ni une capacité mesurée ; elles sont à réévaluer après les premières mesures de charge.
 

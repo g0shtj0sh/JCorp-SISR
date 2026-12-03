@@ -44,6 +44,9 @@ Ce dossier accompagne la [procédure de déploiement de Checkpoint](../Deploieme
 | `38-panel-serveur-console.png` | Panel du serveur : console et ressources | **Produite** |
 | `39-cgv.png` | Conditions générales de vente | **Produite** |
 | `40-ticket-conversation.png` | Conversation d'un ticket de support | **Produite** |
+| `41-serveur-creation-apres-achat.png` | Préparation d'un vrai serveur Minecraft juste après l'achat | **Produite** |
+| `42-panel-console-reelle.png` | Console réelle : commande say affichée en jeu, réponse de list | **Produite** |
+| `43-liste-serveurs-reels.png` | Liste des serveurs réels du compte de démonstration | **Produite** |
 | — | Site HTTPS, supervision, alerte | Non produites |
 
 ## Règles retenues

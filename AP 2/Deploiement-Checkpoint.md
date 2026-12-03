@@ -1,6 +1,6 @@
 # Checkpoint — Déploiement avec Dokploy
 
-**AP 2 — En cours depuis le 26 novembre 2026, mis à jour le 27 novembre 2026 : site Checkpoint v1.1 relié à sa base, redéployé automatiquement à chaque commit ; commande avec paiement simulé et pages légales conformes ; espace client fictif avec panel de serveur et support traçable ; recette T04 à T10 réussie. HTTPS, supervision et serveur de jeu restent à faire.**
+**AP 2 — En cours depuis le 26 novembre 2026, mis à jour le 3 décembre 2026 : un achat sur le site crée désormais un vrai serveur de jeu Docker, joignable et pilotable depuis le panel de l'espace client ; testé de bout en bout avec Minecraft. Site v1.1 redéployé automatiquement, paiement simulé, pages légales conformes, recette T04 à T10 réussie. HTTPS et supervision restent à faire.**
 
 Cette procédure suit le déploiement de **Checkpoint**, le site de JCorp, sur la plateforme Dokploy installée sur `JCORP-APP01` ([procédure d'installation](../Infrastructure/Dokploy/Dokploy.md)). Le contenu attendu du site est décrit dans le [cahier des charges](Site-hebergement-jeux.md) et la recette dans le [plan de validation](Plan-de-validation.md).
 
@@ -329,7 +329,7 @@ Pour que l'espace client n'ait ni la barre ni le pied de page du site, les pages
 
 ![Panel du serveur, console et ressources](images/38-panel-serveur-console.png)
 
-**Limite :** le serveur du panel est simulé dans la page ; il n'est relié à aucun conteneur. Le raccordement au vrai serveur Minecraft déployé par Dokploy est prévu avec les tests T13 à T15.
+*Mise à jour du 3 décembre 2026 : le panel n'est plus simulé, il pilote les vrais serveurs créés par le provisionneur (étape 14).*
 
 ## Étape 13 — Support traçable
 
@@ -351,6 +351,96 @@ Chaque ticket s'ouvre sur sa conversation complète. Le client peut répondre, m
 
 **Leçon :** un build qui échoue ne coupe pas le site, Dokploy gardant l'ancienne version en service ; mais le message « deployed successfully » du point d'entrée signifie seulement que le déploiement est lancé. La vérification se fait sur la page elle-même, et le build local avant l'envoi évite l'aller-retour.
 
+## Étape 14 — Création réelle des serveurs de jeu
+
+Jusqu'ici, le panel simulait un serveur dans la page. Le 3 décembre 2026, l'achat d'un serveur de jeu en crée un vrai : un conteneur Docker sur `JCORP-APP01`, joignable par les joueurs et piloté depuis l'espace client.
+
+### Catalogue réduit
+
+Seuls quatre jeux sont vendus : **Minecraft, FiveM, Unturned et Garry's Mod**. Palworld, Hytale, RedM, Satisfactory et Arma Reforger passent en « bientôt disponible » ; GTA 6, SixM, Farming Simulator 25, Terraria, ARK: Survival Ascended, ARK: Survival Evolved, 7 Days to Die, Valheim, DayZ et Rust sont retirés. Le retrait du code supprime leurs fiches en base au déploiement suivant.
+
+### Architecture : le site n'accède jamais à Docker
+
+Sur le modèle de Pterodactyl, qui sépare son panel de son service Wings exécuté sur les nœuds, le site et le moteur des serveurs sont séparés et ne communiquent que par la base PostgreSQL :
+
+| Composant | Rôle |
+| --- | --- |
+| Site Checkpoint | Écrit une ligne dans `serveurs` au paiement, puis des ordres dans `serveur_commandes` (démarrer, arrêter, redémarrer, console, supprimer) ; lit l'état, la consommation et le journal |
+| Provisionneur | Conteneur `checkpoint-provisionneur` sur `JCORP-APP01` : crée les conteneurs de jeu, attribue les ports, exécute les ordres, remonte les journaux et la consommation toutes les 5 secondes |
+| Tables | `serveurs` (état, port, consommation), `serveur_commandes` (file d'ordres), `serveur_journal` (1 000 dernières lignes par serveur) |
+
+Le site, exposé aux visiteurs, n'a ainsi aucun moyen de lancer un conteneur. Le provisionneur joint la base par le réseau `dokploy-network` sans qu'aucun port ne soit publié ; l'adresse de la base est dans `/etc/checkpoint-provisionneur.env`, propriétaire `root`, droits `600`. Son code est versionné dans le dossier [`provisionneur/`](https://github.com/g0shtj0sh/checkpoint/tree/main/provisionneur) du dépôt du site.
+
+| Jeu | Image | Ports publiés sur `10.2.101.154` |
+| --- | --- | --- |
+| Minecraft | `itzg/minecraft-server` (Paper) | 25565 à 25599, TCP |
+| FiveM | `spritsail/fivem` | 30120 à 30139, TCP et UDP |
+| Unturned | LinuxGSM `gameservermanagers/gameserver:unt` | 27015 à 27034, TCP et UDP |
+| Garry's Mod | LinuxGSM `gameservermanagers/gameserver:gmod` | 27100 à 27119, TCP et UDP |
+
+Chaque serveur est un conteneur `cp-<identifiant>` avec un dossier de données dans `/srv/checkpoint/<identifiant>`, redémarré automatiquement avec la VM. FiveM exige une clé de licence Cfx.re, gratuite sur keymaster.fivem.net : le formulaire de commande la demande, elle est transmise au provisionneur et n'est jamais renvoyée au navigateur.
+
+### Mémoire de la VM
+
+`JCORP-APP01` est passée de **4 à 10 Gio** de mémoire, comme le prévoyait la feuille de route si les mesures l'exigeaient : avec Dokploy, le site et la base, il restait 2,5 Gio, de quoi faire tourner un seul petit serveur. Après le changement, 8,7 Gio sont libres.
+
+```bash
+qm set 706 --memory 10240
+qm shutdown 706 && qm start 706
+```
+
+### Test de bout en bout
+
+Commande d'un serveur Minecraft de 8 Go sur le site, le 3 décembre 2026 : commande `CP-889ABE04`, paiement simulé, création du serveur `mc-f6898d`.
+
+![Préparation du serveur juste après l'achat](images/41-serveur-creation-apres-achat.png)
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| Création | Conteneur créé, port 25565 attribué, téléchargement puis installation suivis dans le panel |
+| Mise en ligne | État `en_ligne` environ 5 minutes après le paiement, premier téléchargement de l'image compris |
+| Connexion | Port `10.2.101.154:25565` joignable depuis le poste d'administration |
+| Console | `say Bonjour depuis le panel Checkpoint` affiché dans le jeu ; `list` → « There are 0 of a max of 20 players online » |
+| Arrêt puis démarrage | Ordres traités, état `arrete` puis `en_ligne` ; les quatre ordres de la file sont à l'état `faite` |
+| Consommation | Processeur, 1,9 Gio de mémoire et nombre de joueurs relevés réellement |
+
+![Console réelle du serveur dans le panel](images/42-panel-console-reelle.png)
+
+![Liste des serveurs du compte de démonstration](images/43-liste-serveurs-reels.png)
+
+Le serveur `mc-f6898d` reste en service pour la démonstration. Le provisionneur a aussi été testé seul : un serveur Unturned s'est installé en 4 min 30 s puis a été supprimé, conteneur et données compris.
+
+### Incident — Console encombrée par le comptage des joueurs
+
+**Symptôme :** toutes les huit secondes, la console du panel affichait deux lignes « Thread RCON Client started » puis « shutting down ».
+
+**Cause :** le provisionneur interroge le serveur Minecraft par RCON pour compter les joueurs ; chaque connexion laisse ces deux lignes dans le journal du jeu.
+
+**Correction :** le provisionneur écarte ces lignes avant de les enregistrer ; le message de démarrage du module RCON reste visible.
+
+**Leçon :** ce qui sert à superviser un service ne doit pas encombrer ce que voit le client.
+
+### Incident — Site injoignable après une mise à jour de Dokploy
+
+**Symptôme :** le 3 décembre 2026, le site répondait 404 depuis 08:45, alors que son conteneur tournait.
+
+**Cause :** Dokploy s'est mis à jour seul en v0.31.7 et a réécrit son fichier de routage `/etc/dokploy/traefik/dynamic/dokploy.yml` avec une ligne `routers: {}`. Traefik refuse cette ligne (*routers cannot be a standalone element*) et, faute de pouvoir lire ce fichier, n'appliquait plus aucun routage, celui de Checkpoint compris.
+
+**Correction :** copie de sauvegarde du fichier dans `/root/dokploy.yml.bak-20261203`, puis retrait de la seule ligne fautive. Traefik a rechargé sa configuration et le site répondait de nouveau quelques secondes plus tard.
+
+```bash
+sudo sed -i "/^  routers: {}$/d" /etc/dokploy/traefik/dynamic/dokploy.yml
+```
+
+**Leçon :** une mise à jour automatique de la plateforme peut casser la production sans qu'aucun déploiement n'ait eu lieu. La supervision HTTP du site, prévue au test T11, aurait signalé la panne dès 08:46.
+
+### Limites
+
+- **Mémoire :** chaque serveur est limité à 3 Gio, même pour une offre de 8 Go, pour que la VM de 10 Gio reste stable ; le panel affiche la mémoire de l'offre.
+- **Sécurité :** le provisionneur accède au socket Docker, ce qui revient à un accès `root` sur la VM. C'est aussi le cas de Wings dans Pterodactyl ; il n'est joignable par aucun port et ne lit que la base.
+- **Tests :** Minecraft est testé de bout en bout et Unturned par le provisionneur seul ; Garry's Mod, qui fonctionne comme Unturned, et FiveM, faute de clé de licence, ne sont pas testés.
+- **Fichiers et sauvegardes :** les onglets correspondants du panel sont marqués « Bientôt ».
+
 ## Étapes prévues
 
 - [x] Créer le projet et son environnement. *`Checkpoint`, environnement unique `production`.*
@@ -365,7 +455,7 @@ Chaque ticket s'ouvre sur sa conversation complète. Le client peut répondre, m
 - [x] Créer l'espace client, le panel de serveur et le support traçable. *Étapes 12 et 13, le 27 novembre 2026.*
 - [ ] Mettre en place le HTTPS avec un certificat adapté au domaine interne.
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
-- [ ] Déployer le serveur Minecraft et s'y connecter.
+- [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
 - [ ] Ajouter `JCORP-APP01`, ses conteneurs et le site à la supervision.
 
 ## Limites
@@ -373,7 +463,7 @@ Chaque ticket s'ouvre sur sa conversation complète. Le client peut répondre, m
 - Site en HTTP : rien n'est encore chiffré entre le poste et le serveur.
 - Un seul environnement, sans préproduction : chaque commit sur `main` part directement en ligne.
 - Le déploiement automatique dépend de l'accès de la VM à GitHub ; s'il est coupé, le site reste sur la dernière version déployée.
-- Commandes et paiements simulés : rien n'est débité, aucun serveur n'est créé à la commande.
+- Paiements simulés : rien n'est débité ; les serveurs de jeu, eux, sont réellement créés (étape 14).
 - Espace client de démonstration, sans authentification : un seul compte fictif, accessible à tout visiteur du réseau de laboratoire.
 
 [Retour AP 2](README.md) · [Dokploy](../Infrastructure/Dokploy/Dokploy.md) · [Plan de validation](Plan-de-validation.md)
