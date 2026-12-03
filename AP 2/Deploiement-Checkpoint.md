@@ -1,6 +1,6 @@
 # Checkpoint — Déploiement avec Dokploy
 
-**AP 2 — En cours depuis le 26 novembre 2026, mis à jour le 3 décembre 2026 : un achat sur le site crée désormais un vrai serveur de jeu Docker, joignable et pilotable depuis le panel de l'espace client ; testé de bout en bout avec Minecraft. Site v1.1 redéployé automatiquement, paiement simulé, pages légales conformes, recette T04 à T10 réussie. HTTPS et supervision restent à faire.**
+**AP 2 — En cours depuis le 26 novembre 2026, mis à jour le 3 décembre 2026 : un achat sur le site crée désormais un vrai serveur de jeu Docker, joignable et pilotable depuis le panel de l'espace client ; testé de bout en bout avec Minecraft ; panel complet (fichiers, sauvegardes, tâches, réglages) et consoles de Garry's Mod et d'Unturned (étape 16). Site v1.1 redéployé automatiquement, paiement simulé, pages légales conformes, recette T04 à T10 réussie, supervision dans Grafana. Le HTTPS reste à faire.**
 
 Cette procédure suit le déploiement de **Checkpoint**, le site de JCorp, sur la plateforme Dokploy installée sur `JCORP-APP01` ([procédure d'installation](../Infrastructure/Dokploy/Dokploy.md)). Le contenu attendu du site est décrit dans le [cahier des charges](Site-hebergement-jeux.md) et la recette dans le [plan de validation](Plan-de-validation.md).
 
@@ -375,8 +375,8 @@ Le site, exposé aux visiteurs, n'a ainsi aucun moyen de lancer un conteneur. Le
 | --- | --- | --- |
 | Minecraft | `itzg/minecraft-server` (Paper) | 25565 à 25599, TCP |
 | FiveM | `spritsail/fivem` | 30120 à 30139, TCP et UDP |
-| Unturned | LinuxGSM `gameservermanagers/gameserver:unt` | 27015 à 27034, TCP et UDP |
-| Garry's Mod | LinuxGSM `gameservermanagers/gameserver:gmod` | 27100 à 27119, TCP et UDP |
+| Unturned | `checkpoint-steam`, image maison (étape 16) | 27015 à 27034, TCP et UDP |
+| Garry's Mod | `checkpoint-steam`, image maison (étape 16) | 27100 à 27119, TCP et UDP |
 
 Chaque serveur est un conteneur `cp-<identifiant>` avec un dossier de données dans `/srv/checkpoint/<identifiant>`, redémarré automatiquement avec la VM. FiveM exige une clé de licence Cfx.re, gratuite sur keymaster.fivem.net : le formulaire de commande la demande, elle est transmise au provisionneur et n'est jamais renvoyée au navigateur.
 
@@ -478,7 +478,7 @@ sudo sed -i "/^  routers: {}$/d" /etc/dokploy/traefik/dynamic/dokploy.yml
 - **Mémoire :** chaque serveur est limité à 3 Gio, même pour une offre de 8 Go, pour que la VM de 10 Gio reste stable ; le panel affiche la mémoire de l'offre.
 - **Sécurité :** le provisionneur accède au socket Docker, ce qui revient à un accès `root` sur la VM. C'est aussi le cas de Wings dans Pterodactyl ; il n'est joignable par aucun port et ne lit que la base.
 - **Tests :** Minecraft est testé de bout en bout et Unturned par le provisionneur seul ; Garry's Mod, qui fonctionne comme Unturned, et FiveM, faute de clé de licence, ne sont pas testés.
-- **Fichiers et sauvegardes :** les onglets correspondants du panel sont marqués « Bientôt ».
+- **Fichiers et sauvegardes :** disponibles depuis l'étape 16.
 
 ## Étape 15 — Supervision de Checkpoint dans Grafana
 
@@ -563,6 +563,109 @@ sudo systemctl reload prometheus
 - Aucune alerte Discord n'est encore réglée sur ces mesures, voir le test T12.
 - Le lien public du tableau n'affiche aucune donnée, sur les anciennes sections comme sur les nouvelles.
 
+## Étape 16 — Panel complet et consoles par jeu
+
+Le 3 décembre 2026, le panel passe d'une simple console à un vrai outil de gestion, sur le modèle de Pterodactyl, avec des fonctions propres à chaque jeu. Garry's Mod et Unturned changent aussi d'image Docker.
+
+### Onglets du panel
+
+| Onglet | Ce qu'il fait | Jeux |
+| --- | --- | --- |
+| Console | Journal en direct et envoi de commandes | Tous |
+| Réseau | Adresse et port à donner aux joueurs | Tous |
+| Réglages | Réglages du jeu dans un formulaire : `server.properties` (Minecraft), `checkpoint.cfg` (Garry's Mod), `Commands.dat` (Unturned) | Minecraft, Garry's Mod, Unturned |
+| Extensions | Recherche et installation de plugins et de mods depuis Modrinth | Minecraft |
+| Joueurs | Liste blanche, opérateurs et bannissements | Minecraft |
+| Fichiers | Navigation, édition (Ctrl+S), création, renommage, suppression, archive, extraction, envoi jusqu'à 50 Mo, téléchargement | Tous |
+| Sauvegardes | Archive `tar.gz` dans `/srv/checkpoint/.sauvegardes/<identifiant>`, 5 au maximum, restauration et téléchargement | Tous |
+| Tâches | Tâches planifiées (redémarrage, commande, sauvegarde), vérifiées toutes les 20 s, heure de Paris | Tous |
+| Paramètres | Renommage, changement de logiciel et de version (Paper, Purpur, Vanilla, Fabric pour Minecraft), suppression | Tous |
+
+FiveM n'a pas encore d'onglet Réglages : son fichier `server.cfg` se modifie dans l'onglet Fichiers.
+
+Le panel passe par une API interne du provisionneur (port 9106), joignable seulement sur le réseau `dokploy-network` et protégée par une clé stockée en base. Tous les chemins de fichiers sont enfermés dans le dossier du serveur : une demande qui en sort est refusée (403). Pour Minecraft, la sauvegarde suspend l'écriture du monde (`save-off`, `save-all`) pendant la copie.
+
+**Résultat observé :** toutes ces fonctions ont été essayées sur `mc-582d39`, dont une sauvegarde nommée « Essai panel ».
+
+### Image Steam maison pour Garry's Mod et Unturned
+
+Les images LinuxGSM de l'étape 14 sont remplacées par une image construite sur `JCORP-APP01`, `checkpoint-steam`, sur le modèle des « eggs » de Pelican (le successeur de Pterodactyl) : à chaque démarrage, SteamCMD installe ou met à jour le jeu dans `/data`, puis le serveur est lancé au premier plan. Ses deux fichiers sont dans [`provisionneur/steam/`](https://github.com/g0shtj0sh/checkpoint/tree/main/provisionneur/steam).
+
+| Jeu | Application Steam | Lancement |
+| --- | --- | --- |
+| Garry's Mod | 4020, branche 64 bits | `srcds_run_x64`, mode de jeu, carte, nombre de joueurs et collection Workshop lus dans `checkpoint.cfg` |
+| Unturned | 1110390 | `Unturned_Headless.x86_64`, réglages dans `Servers/unturned/Server/Commands.dat` |
+
+```bash
+docker build -t checkpoint-steam /tmp/steam
+```
+
+Le fichier `checkpoint.cfg` est lu par le shell au démarrage : l'API n'accepte donc que des lettres, des chiffres, `_` et `-` dans ses valeurs. Un essai d'injection avec `$(id)` a bien été refusé.
+
+### Console de Garry's Mod par RCON
+
+Le provisionneur envoie les commandes de la console par **RCON Source**, le protocole d'administration à distance des jeux Valve. À sa création, chaque serveur reçoit un mot de passe RCON aléatoire, propre à lui, écrit dans `/data/.rcon` et dans `server.cfg` ; il n'est jamais montré au client ni au navigateur.
+
+**Résultat observé** sur le serveur de test `gm-5208b2` (port 27100) : le serveur répond aux requêtes Steam avec son nom, la carte `gm_flatgrass` choisie depuis l'onglet Réglages et 24 places ; la commande `status` envoyée depuis le panel affiche sa réponse dans la console.
+
+### Console d'Unturned par fichier
+
+Unturned n'a pas de RCON sans module. Le provisionneur ajoute donc chaque commande à un fichier `/data/.console` ; dans le conteneur, `tail -F` lit ce fichier en continu et transmet les lignes au jeu, lancé avec l'option `-ThreadedConsole` dans un terminal virtuel créé par la commande `script`.
+
+```bash
+exec script -qfec "./Unturned_Headless.x86_64 -batchmode -nographics -ThreadedConsole -bind 0.0.0.0 +InternetServer/unturned" /dev/null \
+  < <(tail -n0 -F .console)
+```
+
+Avant un arrêt ou un redémarrage, le provisionneur envoie aussi `save`.
+
+**Résultat observé** sur le serveur de test `ut-7e5a01` (port 27015) : `players` répond « Failed to find any players. » ; l'arrêt depuis le panel affiche « Successfully saved the game. » avant la coupure.
+
+### Incident — Console de Garry's Mod bloquée
+
+**Symptôme :** une commande envoyée depuis le panel ne revenait jamais et l'ordre restait en cours.
+
+**Cause :** le provisionneur écrivait la commande sur l'entrée standard du conteneur avec `docker attach` ; `srcds`, le serveur de Garry's Mod, ne la lit pas de cette façon et la commande restait bloquée.
+
+**Correction :** client RCON Source intégré au provisionneur, avec un mot de passe aléatoire par serveur.
+
+### Incident — Nom du serveur Garry's Mod coupé
+
+**Symptôme :** un nom de serveur contenant des espaces n'apparaissait qu'en partie.
+
+**Cause :** le script `srcds_run` découpe ses arguments aux espaces.
+
+**Correction :** le nom est écrit dans `server.cfg` (`hostname "…"`) au lieu d'être passé en argument.
+
+### Incident — Commandes Unturned ignorées
+
+**Symptôme :** avec `docker attach`, les commandes envoyées à Unturned n'arrivaient pas ou arrivaient mal.
+
+**Cause :** Unturned ne lit sa console que dans un vrai terminal ; son wiki officiel conseille `screen` ou `tmux`.
+
+**Correction :** terminal virtuel fourni par `script`, alimenté par le fichier `.console` (voir plus haut).
+
+### Incident — Monde Unturned non sauvegardé à l'arrêt
+
+**Symptôme :** après un arrêt depuis le panel, les dernières modifications du monde pouvaient être perdues.
+
+**Cause :** Docker coupe le processus sans que le jeu sauvegarde.
+
+**Correction :** le provisionneur envoie `save` puis attend avant d'arrêter ou de redémarrer le conteneur.
+
+### Incident — Réglages Minecraft absents en version 26
+
+**Symptôme :** des réglages comme le combat entre joueurs ou les monstres n'avaient plus d'effet.
+
+**Cause :** depuis Minecraft 26, ces réglages sont des règles de jeu et ne sont plus dans `server.properties`.
+
+**Correction :** l'onglet Réglages ne propose plus que les clés réellement présentes dans le fichier du serveur.
+
+### Limites
+
+- FiveM n'a pas encore de console fiable ni d'onglet Réglages.
+- Les serveurs de test `gm-5208b2` et `ut-7e5a01` ont été créés directement en base, sans passer par une commande du site, puis supprimés après les essais.
+
 ## Étapes prévues
 
 - [x] Créer le projet et son environnement. *`Checkpoint`, environnement unique `production`.*
@@ -579,6 +682,7 @@ sudo systemctl reload prometheus
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
 - [x] Ajouter `JCORP-APP01`, le site et les serveurs de jeu à la supervision. *Tableau JCorp, le 3 décembre 2026 (étape 15).*
+- [x] Compléter le panel et donner une console à chaque jeu. *Minecraft, Garry's Mod et Unturned le 3 décembre 2026 (étape 16) ; FiveM en cours.*
 
 ## Limites
 
