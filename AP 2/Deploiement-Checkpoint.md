@@ -631,11 +631,34 @@ Le même jour, FiveM reçoit les mêmes outils que les autres jeux :
 | Console | Protocole **RCON de FiveM** : un paquet UDP `rcon <mot de passe> <commande>` envoyé au port du jeu ; le mot de passe est relu dans `server.cfg` à chaque commande |
 | Onglet Réglages | Nom affiché dans la liste des serveurs, nom et description du projet, mots-clés, langue, joueurs maximum, OneSync, version de GTA V imposée, menus ScriptHook, masquage de l'adresse IP des joueurs |
 | Joueurs | Comptés toutes les 5 secondes par la page `/players.json` que FiveM sert sur son port |
-| Clé de licence | Remplaçable depuis l'onglet Réglages ; le serveur est alors recréé avec ses fichiers et son port |
+| Clé de licence | Facultative à la commande, saisie ou remplacée dans l'onglet Paramètres ; le serveur est alors créé ou recréé avec ses fichiers et son port |
 
 `server.cfg` est lu par FiveM comme une suite de commandes : l'API refuse les guillemets, points-virgules et barres obliques inverses dans les réglages.
 
 **Résultat observé** sur le serveur de test `fm-7e5b01`, avec une clé volontairement fausse : `server.cfg` créé avec le nom, 32 places et OneSync ; l'onglet Réglages a écrit `sv_maxclients 24` et `sv_enforceGameBuild 3095` dans le fichier ; un nom contenant `"; quit` et 200 places ont été refusés (400) ; Cfx.re a refusé la clé et le serveur est passé en erreur avec le message attendu. La console RCON et la connexion d'un joueur restent à tester avec une vraie clé.
+
+### FiveM commandé sans clé de licence
+
+Beaucoup de clients n'ont pas encore de clé Cfx.re au moment de commander. Le 3 décembre 2026, la clé devient **facultative** à la commande :
+
+| Situation | Comportement |
+| --- | --- |
+| Commande sans clé | Le serveur est créé : port attribué, fichiers préparés (`server.cfg` modifiable dans l'onglet Fichiers ou Réglages), mais aucun conteneur n'est lancé. État « Arrêté », bandeau rouge qui renvoie vers Paramètres |
+| Clic sur Démarrer ou Redémarrer, ou commande de console | Refusés par le site (réponse 409) : une ligne `[checkpoint] Clé de licence FiveM manquante…` s'ajoute au terminal et une fenêtre propose d'ouvrir Paramètres. Le provisionneur refuse aussi ces ordres s'ils arrivent dans la file |
+| Onglet Paramètres | Ligne « Clé de licence : Manquante » ou « Enregistrée (masquée) », et formulaire pour saisir la clé. L'enregistrer crée et démarre le conteneur, sans toucher aux fichiers |
+| Clé saisie mais refusée par Cfx.re | Serveur arrêté et passé en erreur avec un message qui demande une clé valide (voir l'incident ci-dessous) |
+
+La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un indicateur « clé manquante » (vrai ou faux).
+
+**Résultat observé** le 3 décembre 2026 à 18:03, parcours complet joué comme un client par un navigateur Chrome sans interface, lancé dans un conteneur sur `JCORP-APP01` : commande `CP-EC05412E` sans clé, paiement simulé, serveur `fm-656002` à l'état « Arrêté » avec le message attendu ; le clic sur *Démarrer* affiche la fenêtre et la ligne dans le terminal ; *Ouvrir Paramètres* mène au formulaire de clé. Le serveur a ensuite été supprimé.
+
+![Commande FiveM : la clé de licence est facultative](images/60-fivem-commande-cle-facultative.png)
+
+![Panel d'un serveur FiveM sans clé](images/61-fivem-panel-sans-cle.png)
+
+![Clic sur Démarrer sans clé : ligne dans le terminal et fenêtre d'avertissement](images/62-fivem-popup-cle-manquante.png)
+
+![Onglet Paramètres : saisie de la clé de licence](images/63-fivem-parametres-cle.png)
 
 ### Incident — Serveur FiveM redémarré en boucle avec une clé refusée
 
@@ -643,7 +666,7 @@ Le même jour, FiveM reçoit les mêmes outils que les autres jeux :
 
 **Cause :** FXServer quitte quand la clé est refusée et Docker le relance (`--restart unless-stopped`).
 
-**Correction :** le provisionneur repère le message *Could not authenticate server license key*, arrête le conteneur et passe le serveur en erreur avec un message qui explique comment saisir une nouvelle clé. Testé le 3 décembre 2026 : arrêt et message en moins d'une minute.
+**Correction :** le provisionneur repère le message *Could not authenticate server license key*, arrête le conteneur et passe le serveur en erreur avec un message qui explique comment saisir une nouvelle clé dans l'onglet Paramètres. Testé le 3 décembre 2026 : arrêt et message en moins d'une minute.
 
 ### Incident — Console de Garry's Mod bloquée
 
@@ -687,8 +710,8 @@ Le même jour, FiveM reçoit les mêmes outils que les autres jeux :
 
 ### Limites
 
-- FiveM : console RCON et connexion d'un joueur à tester avec une vraie clé de licence ; pas de txAdmin.
-- Les serveurs de test `gm-5208b2`, `ut-7e5a01` et `fm-7e5b01` ont été créés directement en base, sans passer par une commande du site ; eux et `mc-582d39` ont été supprimés le 3 décembre 2026 pour repartir d'un compte propre.
+- FiveM : console RCON et connexion d'un joueur non testées, faute de clé de licence réelle (choix assumé : le parcours sans clé est, lui, testé) ; pas de txAdmin.
+- Les serveurs de test `gm-5208b2`, `ut-7e5a01` et `fm-7e5b01` ont été créés directement en base, sans passer par une commande du site ; eux, `fm-656002` (commandé par le site) et `mc-582d39` ont été supprimés le 3 décembre 2026 pour repartir d'un compte propre.
 
 ## Étapes prévues
 
