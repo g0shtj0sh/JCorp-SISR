@@ -40,7 +40,7 @@ La VM AP 2 fait partie d'une architecture de **deux VM**, créées le 12 novembr
 - [ ] Se connecter au serveur depuis un client Minecraft.
 - [x] Déployer une mise à jour depuis GitHub. *Automatique à chaque commit ; T07 et T08 réussis le 27 novembre 2026.*
 - [x] Consulter les logs et revenir à une version applicative précédente. *T09 et T10 réussis le 27 novembre 2026.*
-- [ ] Superviser l'hôte, les conteneurs et la disponibilité HTTP dans Grafana.
+- [x] Superviser l'hôte, les conteneurs et la disponibilité HTTP dans Grafana. *VM, site et serveurs de jeu dans le tableau JCorp, le 3 décembre 2026.*
 - [ ] Compléter les captures, incidents et résultats réels.
 
 ## Limites retenues

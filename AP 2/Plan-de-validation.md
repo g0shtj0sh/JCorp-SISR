@@ -1,6 +1,6 @@
 # AP 2 — Plan de validation et preuves
 
-**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T03 et T11 à T15 restent à faire.**
+**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11 et T13 réussis le 3 décembre 2026 ; T03, T12, T14 et T15 restent à faire.**
 
 Avant la recette, consigner les versions Linux, Docker, Dokploy, application et base, le commit testé, l'URL, la date et l'opérateur.
 
@@ -16,7 +16,7 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | T08 | Déployer une modification visuelle depuis GitHub | Nouveau commit identifié et modification visible | **Réussi le 27/11/2026** : commit `b501bd0`, version 1.1.0 en ligne en 2 min 42 s |
 | T09 | Consulter les journaux | Requête ou démarrage identifiable, aucun secret visible | **Réussi le 27/11/2026** : démarrage de la 1.1.0 lisible, 0 ligne sensible sur 48 h |
 | T10 | Rétablir la version précédente | Ancien rendu retrouvé, site et base toujours fonctionnels | **Réussi le 27/11/2026** : `git revert`, version 1.0.0 en ligne, données intactes |
-| T11 | Consulter Grafana | Mesures hôte/conteneurs et contrôle HTTP présents | À faire |
+| T11 | Consulter Grafana | Mesures hôte/conteneurs et contrôle HTTP présents | **Réussi le 03/12/2026** : VM `JCORP-APP01`, contrôle HTTP du site et une section par serveur de jeu dans le tableau JCorp ; conteneurs de Dokploy non suivis un par un |
 | T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | À faire |
 | T13 | Déployer le serveur Minecraft dans Dokploy | Conteneur sain, port 25565 joignable | **Réussi le 03/12/2026**, par le provisionneur plutôt que Dokploy : conteneur `cp-mc-f6898d` sain, port 25565 joignable depuis le poste |
 | T14 | Se connecter au serveur depuis un client Minecraft | Connexion réussie au monde de démonstration | À faire : port joignable et console fonctionnelle, connexion d'un vrai client Minecraft à effectuer |

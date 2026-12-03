@@ -1,6 +1,6 @@
 # Supervision — Grafana et Prometheus
 
-**AP 1 — Réalisé le 19 novembre 2026 : Prometheus, Node Exporter et Grafana sur `JCORP-SRV01`, Windows Exporter sur `JCORP-DC01`, tableau de bord et alerte vérifiés par une panne simulée. Alertes envoyées sur Discord. Reste : extension AP 2.** La supervision sera ensuite étendue aux services de l'AP 2.
+**AP 1 — Réalisé le 19 novembre 2026 : Prometheus, Node Exporter et Grafana sur `JCORP-SRV01`, Windows Exporter sur `JCORP-DC01`, tableau de bord et alerte vérifiés par une panne simulée. Alertes envoyées sur Discord. AP 2 — Le 3 décembre 2026 : `JCORP-APP01`, le site Checkpoint et ses serveurs de jeu ajoutés au même tableau ([procédure](../../AP%202/Deploiement-Checkpoint.md#étape-15--supervision-de-checkpoint-dans-grafana)).** La supervision sera ensuite étendue aux services de l'AP 2.
 
 Grafana et Prometheus partagent la VM de services AP 1 avec GLPI et MariaDB : VM **705**, **`JCORP-SRV01`**, **`10.2.101.153/24`**, **2 vCPU, 4 Gio RAM, 40 Gio disque**, créée le 12 novembre 2026 ([procédure](../VM%20Linux/Creation-des-VM-Linux.md)). L'arrêt de cette VM coupe GLPI et la supervision ; ce compromis est accepté pour le laboratoire. Voir la [décision des deux VM](../Feuille-de-route.md#2-deux-vm-supplémentaires-retenues).
 

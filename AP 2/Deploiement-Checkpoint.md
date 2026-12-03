@@ -432,7 +432,7 @@ Le serveur `mc-f6898d` reste en service pour la démonstration. Le provisionneur
 sudo sed -i "/^  routers: {}$/d" /etc/dokploy/traefik/dynamic/dokploy.yml
 ```
 
-**Leçon :** une mise à jour automatique de la plateforme peut casser la production sans qu'aucun déploiement n'ait eu lieu. La supervision HTTP du site, prévue au test T11, aurait signalé la panne dès 08:46.
+**Leçon :** une mise à jour automatique de la plateforme peut casser la production sans qu'aucun déploiement n'ait eu lieu. La supervision HTTP du site, en place depuis l'étape 15, la signale maintenant en moins d'une minute.
 
 ### Limites
 
@@ -440,6 +440,89 @@ sudo sed -i "/^  routers: {}$/d" /etc/dokploy/traefik/dynamic/dokploy.yml
 - **Sécurité :** le provisionneur accède au socket Docker, ce qui revient à un accès `root` sur la VM. C'est aussi le cas de Wings dans Pterodactyl ; il n'est joignable par aucun port et ne lit que la base.
 - **Tests :** Minecraft est testé de bout en bout et Unturned par le provisionneur seul ; Garry's Mod, qui fonctionne comme Unturned, et FiveM, faute de clé de licence, ne sont pas testés.
 - **Fichiers et sauvegardes :** les onglets correspondants du panel sont marqués « Bientôt ».
+
+## Étape 15 — Supervision de Checkpoint dans Grafana
+
+Le 3 décembre 2026, Checkpoint rejoint le tableau de bord **« JCorp — Supervision de l'infrastructure »** de l'AP 1, au lieu d'avoir un tableau séparé : une seule vue pour toute l'entreprise. Deux sections y sont ajoutées sous les sections existantes.
+
+### Ce qui est collecté
+
+| Source | Où | Ce qu'elle mesure |
+| --- | --- | --- |
+| Exporteur Checkpoint | `10.2.101.154:9105/metrics`, intégré au provisionneur | Commandes, revenu mensuel, clients, tickets, catalogue, et une série de mesures par serveur de jeu |
+| Node Exporter | `10.2.101.154:9100`, installé sur `JCORP-APP01` | Processeur, mémoire, disque et réseau de la VM |
+| Blackbox Exporter | `localhost:9115` sur `JCORP-SRV01` | Disponibilité et temps de réponse de `http://checkpoint.ad.jcorp/` |
+
+L'exporteur Checkpoint relit la base à chaque collecte, toutes les 10 secondes. Il n'a besoin d'aucun nouvel accès : le provisionneur est déjà relié à PostgreSQL.
+
+### Ajout automatique des serveurs commandés
+
+Chaque serveur de jeu non supprimé produit ses propres séries `checkpoint_serveur_*` (statut, processeur, mémoire, joueurs), étiquetées par `serveur`, `nom`, `jeu` et `client`. Le tableau ne contient aucune liste écrite à la main :
+
+- le tableau **Tous les serveurs** affiche une ligne par série trouvée ;
+- la variable **Serveur** de Grafana liste les valeurs de l'étiquette `serveur`, et une section se répète pour chacune.
+
+Quand un client paie un serveur, sa ligne et sa section apparaissent donc à la collecte suivante. Quand il le supprime, elles disparaissent.
+
+### Mise en place
+
+Sur `JCORP-APP01`, le conteneur du provisionneur est recréé avec le port de l'exporteur publié, et le Node Exporter est installé :
+
+```bash
+sudo docker run -d --name checkpoint-provisionneur --restart unless-stopped \
+  --network dokploy-network --env-file /etc/checkpoint-provisionneur.env -p 9105:9105 \
+  -v /var/run/docker.sock:/var/run/docker.sock -v /srv/checkpoint:/srv/checkpoint checkpoint-provisionneur
+sudo apt-get install -y prometheus-node-exporter
+```
+
+Sur `JCORP-SRV01`, le Blackbox Exporter est installé, la configuration de Prometheus est sauvegardée dans `/etc/prometheus/prometheus.yml.bak-20261203`, puis trois tâches lui sont ajoutées : `app01`, `checkpoint` et `checkpoint-site`. Leur texte est dans le dépôt du site, `supervision/prometheus-jobs.yml`.
+
+```bash
+sudo apt-get install -y prometheus-blackbox-exporter
+promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus
+```
+
+**Résultat observé :** les trois cibles sont **UP** dans Prometheus.
+
+### Contenu du tableau
+
+| Section | Panneaux |
+| --- | --- |
+| 🎮 Checkpoint — activité de l'entreprise (AP 2) | État du site et temps de réponse, revenu mensuel, commandes payées (total et 24 h), clients, tickets ouverts, serveurs en ligne, hébergés et en erreur, joueurs connectés, état de l'exporteur ; courbe du revenu, ventes par produit, serveurs par jeu |
+| 🕹️ Checkpoint — serveurs de jeu des clients | Tableau de tous les serveurs : nom, jeu, statut en couleur, adresse IP:port, client, commande, processeur, mémoire, joueurs et places |
+| 🕹️ une section par serveur | État, processeur, mémoire face à sa limite, joueurs face aux places |
+
+`JCORP-APP01` n'a pas de section à part : ses jauges et courbes apparaissent dans la section **Ressources des machines**, dont les requêtes regroupent déjà les mesures par machine.
+
+**Résultat observé le 3 décembre 2026 :** site EN LIGNE (134 ms), revenu mensuel 22,98 €, 2 commandes payées, 2 clients, 2 tickets ouverts, 1 serveur en ligne. Le serveur `mc-f6898d` occupe une ligne du tableau : Minecraft, en ligne, `10.2.101.154:25565`, client `CL-00412`, commande `CP-889ABE04`, 3,5 % de processeur, 2,3 Gio de mémoire, 0 joueur sur 20.
+
+![Section activité de l'entreprise dans le tableau JCorp](images/44-grafana-checkpoint-entreprise.png)
+
+![Tableau des serveurs et section du serveur mc-f6898d](images/45-grafana-checkpoint-serveurs.png)
+
+### Incident — Accents illisibles dans le tableau
+
+**Symptôme :** les titres du premier tableau affichaient « r�current » à la place de « récurrent ».
+
+**Cause :** le fichier JSON du tableau a été produit sous Windows par une redirection de la sortie de Python, qui écrit dans l'encodage du système et non en UTF-8.
+
+**Correction :** génération avec `PYTHONIOENCODING=utf-8`, puis rechargement du tableau.
+
+### Incident — Un serveur réparti sur plusieurs lignes
+
+**Symptôme :** le tableau des serveurs affichait `mc-f6898d` sur cinq lignes, une par mesure.
+
+**Cause :** la transformation *Merge* de Grafana ne fusionne que des lignes aux étiquettes identiques, or la fiche du serveur porte plus d'étiquettes que ses mesures.
+
+**Correction :** chaque mesure est ramenée à la seule étiquette `serveur` (`sum by (serveur)`), puis jointe par la transformation *Join by field* sur `serveur`.
+
+### Limites
+
+- Le revenu affiché est le total mensuel des commandes payées ; il compte encore une ancienne commande Valheim passée avant le retrait de ce jeu.
+- Les conteneurs de Dokploy (site, base) ne sont pas suivis un par un ; seuls la VM, le site par HTTP et les serveurs de jeu le sont.
+- Aucune alerte Discord n'est encore réglée sur ces mesures, voir le test T12.
+- Le lien public du tableau n'affiche aucune donnée, sur les anciennes sections comme sur les nouvelles.
 
 ## Étapes prévues
 
@@ -456,7 +539,7 @@ sudo sed -i "/^  routers: {}$/d" /etc/dokploy/traefik/dynamic/dokploy.yml
 - [ ] Mettre en place le HTTPS avec un certificat adapté au domaine interne.
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
-- [ ] Ajouter `JCORP-APP01`, ses conteneurs et le site à la supervision.
+- [x] Ajouter `JCORP-APP01`, le site et les serveurs de jeu à la supervision. *Tableau JCorp, le 3 décembre 2026 (étape 15).*
 
 ## Limites
 
