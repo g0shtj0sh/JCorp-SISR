@@ -621,6 +621,30 @@ Avant un arrêt ou un redémarrage, le provisionneur envoie aussi `save`.
 
 **Résultat observé** sur le serveur de test `ut-7e5a01` (port 27015) : `players` répond « Failed to find any players. » ; l'arrêt depuis le panel affiche « Successfully saved the game. » avant la coupure.
 
+### FiveM : configuration, console RCON, réglages et clé de licence
+
+Le même jour, FiveM reçoit les mêmes outils que les autres jeux :
+
+| Fonction | Fonctionnement |
+| --- | --- |
+| Configuration | Avant le premier démarrage, le provisionneur copie la configuration par défaut de l'image `spritsail/fivem` puis la personnalise : nom du serveur, places (48 au maximum), langue `fr-FR`, OneSync activé et mot de passe RCON aléatoire propre au serveur |
+| Console | Protocole **RCON de FiveM** : un paquet UDP `rcon <mot de passe> <commande>` envoyé au port du jeu ; le mot de passe est relu dans `server.cfg` à chaque commande |
+| Onglet Réglages | Nom affiché dans la liste des serveurs, nom et description du projet, mots-clés, langue, joueurs maximum, OneSync, version de GTA V imposée, menus ScriptHook, masquage de l'adresse IP des joueurs |
+| Joueurs | Comptés toutes les 5 secondes par la page `/players.json` que FiveM sert sur son port |
+| Clé de licence | Remplaçable depuis l'onglet Réglages ; le serveur est alors recréé avec ses fichiers et son port |
+
+`server.cfg` est lu par FiveM comme une suite de commandes : l'API refuse les guillemets, points-virgules et barres obliques inverses dans les réglages.
+
+**Résultat observé** sur le serveur de test `fm-7e5b01`, avec une clé volontairement fausse : `server.cfg` créé avec le nom, 32 places et OneSync ; l'onglet Réglages a écrit `sv_maxclients 24` et `sv_enforceGameBuild 3095` dans le fichier ; un nom contenant `"; quit` et 200 places ont été refusés (400) ; Cfx.re a refusé la clé et le serveur est passé en erreur avec le message attendu. La console RCON et la connexion d'un joueur restent à tester avec une vraie clé.
+
+### Incident — Serveur FiveM redémarré en boucle avec une clé refusée
+
+**Symptôme :** avec une clé inconnue de Cfx.re, le conteneur s'arrêtait puis redémarrait sans fin (9 redémarrages en un peu plus d'une minute) et le panel restait sur « installation ».
+
+**Cause :** FXServer quitte quand la clé est refusée et Docker le relance (`--restart unless-stopped`).
+
+**Correction :** le provisionneur repère le message *Could not authenticate server license key*, arrête le conteneur et passe le serveur en erreur avec un message qui explique comment saisir une nouvelle clé. Testé le 3 décembre 2026 : arrêt et message en moins d'une minute.
+
 ### Incident — Console de Garry's Mod bloquée
 
 **Symptôme :** une commande envoyée depuis le panel ne revenait jamais et l'ordre restait en cours.
@@ -663,8 +687,8 @@ Avant un arrêt ou un redémarrage, le provisionneur envoie aussi `save`.
 
 ### Limites
 
-- FiveM n'a pas encore de console fiable ni d'onglet Réglages.
-- Les serveurs de test `gm-5208b2` et `ut-7e5a01` ont été créés directement en base, sans passer par une commande du site, puis supprimés après les essais.
+- FiveM : console RCON et connexion d'un joueur à tester avec une vraie clé de licence ; pas de txAdmin.
+- Les serveurs de test `gm-5208b2`, `ut-7e5a01` et `fm-7e5b01` ont été créés directement en base, sans passer par une commande du site ; eux et `mc-582d39` ont été supprimés le 3 décembre 2026 pour repartir d'un compte propre.
 
 ## Étapes prévues
 
@@ -682,7 +706,7 @@ Avant un arrêt ou un redémarrage, le provisionneur envoie aussi `save`.
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
 - [x] Ajouter `JCORP-APP01`, le site et les serveurs de jeu à la supervision. *Tableau JCorp, le 3 décembre 2026 (étape 15).*
-- [x] Compléter le panel et donner une console à chaque jeu. *Minecraft, Garry's Mod et Unturned le 3 décembre 2026 (étape 16) ; FiveM en cours.*
+- [x] Compléter le panel et donner une console à chaque jeu. *Minecraft, Garry's Mod, Unturned et FiveM le 3 décembre 2026 (étape 16) ; console FiveM à tester avec une vraie clé.*
 
 ## Limites
 
