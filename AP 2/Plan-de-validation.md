@@ -203,6 +203,6 @@ git push
 | 11-alerte.png | Alerte déclenchée |
 | 12-alerte-resolue.png | Retour à la normale |
 
-Les preuves applicatives iront dans [images](images/README.md). Les paramètres Dokploy et de supervision restent documentés dans leurs dossiers techniques respectifs. Ne joindre des liens d'images dans les procédures qu'une fois les fichiers réellement présents.
+Les preuves applicatives sont dans [images](images/README.md). Les paramètres Dokploy et de supervision restent documentés dans leurs dossiers techniques respectifs. Ne joindre des liens d'images dans les procédures qu'une fois les fichiers réellement présents.
 
 [Retour AP 2](README.md)

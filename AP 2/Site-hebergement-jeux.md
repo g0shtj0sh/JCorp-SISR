@@ -1,6 +1,6 @@
 # Checkpoint — Cahier des charges du site
 
-**Réalisé pour l'AP 2 — version 1.0.0 en ligne au 27 novembre 2026 ; HTTPS et recette formelle restent à faire.**
+**Réalisé pour l'AP 2 — version 1.0.0 en ligne le 27 novembre 2026, puis enrichie jusqu'au 4 décembre ; HTTPS en place et recette complète réussie (T01 à T15).**
 
 ## Besoin
 
@@ -49,7 +49,7 @@ Le service web valide les entrées et accède à la base avec un compte applicat
 - [x] Liste des offres fictives et visuels utilisables. *17 jeux et 2 annoncés, VPS Linux et Windows, bot Discord ; images officielles des éditeurs et illustrations générées, sources sur la page Crédits.*
 - [x] Technologie du site et moteur de base. *Next.js et PostgreSQL.*
 - [x] Dépôt et méthode de déclenchement des déploiements. *Dépôt public g0shtj0sh/checkpoint ; la VM interroge GitHub chaque minute et déclenche Dokploy.*
-- [ ] URL interne ou domaine public ; méthode de certificat. *URL interne `checkpoint.ad.jcorp` ; certificat à choisir.*
+- [x] URL interne ou domaine public ; méthode de certificat. *URL interne `https://checkpoint.ad.jcorp`, certificat signé par l'autorité interne JCorp Root CA, le 4 décembre 2026 ([HTTPS interne](../Infrastructure/HTTPS/HTTPS-interne.md)).*
 - [x] Versions, variables nécessaires et volumes. *Node 22, Next.js 16.4.6, PostgreSQL 18 ; variables `DATABASE_URL` et `PROMETHEUS_URL` dans Dokploy ; volume de la base géré par Dokploy.*
 
 [Retour AP 2](README.md) · [Recette](Plan-de-validation.md)

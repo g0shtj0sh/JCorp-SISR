@@ -16,7 +16,7 @@ Le périmètre est complété par GLPI pour l'inventaire et le support, puis Gra
 | [TrueNAS](../Infrastructure/TrueNAS/TrueNAS.md) | Stockage, jonction AD, partage Commun, permissions et lecteur S: | Terminé |
 | [GLPI](../Infrastructure/GLPI/GLPI.md) | Inventaire du poste pilote et cycle de ticket | **Terminé** — serveur, inventaire et ticket démontrés |
 | [Grafana et Prometheus](../Infrastructure/Supervision/Grafana-Prometheus.md) | Tableaux de bord et alerte testée | **Réalisé le 19 novembre 2026** |
-| [Feuille de route](../Infrastructure/Feuille-de-route.md) | Ordre des étapes et ressources proposées | Réalisation engagée |
+| [Feuille de route](../Infrastructure/Feuille-de-route.md) | Ordre des étapes, ressources et décisions | Terminée |
 | [Création des VM Linux](../Infrastructure/VM%20Linux/Creation-des-VM-Linux.md) | VM 705 `JCORP-SRV01` et 706 `JCORP-APP01` | Réalisée et vérifiée |
 | [Postes utilisateurs](../Infrastructure/Postes%20utilisateurs/Postes-utilisateurs.md) | Installation et configuration des clients | Windows et Debian opérationnels |
 
@@ -24,7 +24,7 @@ Le périmètre est complété par GLPI pour l'inventaire et le support, puis Gra
 
 - [x] Premier contrôleur `JCORP-DC01`, VM 700 : domaine `ad.jcorp`, NetBIOS `JCORP`, DNS `10.2.101.10/24`, passerelle `10.2.101.1`.
 - [x] OU, groupes et comptes en place ; connexion de Joshua Fernandes validée. Cette validation fonctionnelle ne constitue pas un inventaire individuel de tous les comptes.
-- [x] DHCP contrôlé dans la console : bail de `User1.ad.jcorp` en `10.2.101.12`. Options corrigées : routeur `10.2.101.1`, DNS AD `10.2.101.10` seul, suffixe `ad.jcorp`. Captures et limites du contrôle dans la documentation AD/DHCP.
+- [x] DHCP contrôlé dans la console : bail de `User1.ad.jcorp` en `10.2.101.12`. Options corrigées : routeur `10.2.101.1`, DNS AD `10.2.101.10` seul, suffixe `ad.jcorp` (le 4 décembre 2026, `10.2.101.151` de `JCORP-DC02` a été ajouté en second DNS). Captures et limites du contrôle dans la documentation AD/DHCP.
 - [x] GPO configurées ; aucune campagne supplémentaire de contrôle des GPO générales demandée pour cette étape.
 - [x] Windows 11, VM 701, joint au domaine avec une connexion utilisateur AD fonctionnelle.
 - [x] Second contrôleur, VM 703 `JCORP-DC02` (`10.2.101.151`) : l'ancienne VM `DC2-JCorp` n'avait en réalité jamais été promue. Je l'ai réinstallée et promue le 4 décembre 2026 ; réplication testée dans les deux sens. Test de panne de DC01 (4 décembre) : un premier essai échouait, car le DHCP de la passerelle du labo ne donnait que DC01 comme DNS aux postes ; corrigé par la GPO `JCORP-Postes-DNS` (script de démarrage qui donne les deux DNS), puis test refait avec succès : DC01 éteint, le poste trouve le domaine par DC02. Licences d'évaluation des deux contrôleurs prolongées automatiquement ; voir la [procédure DC02](../Infrastructure/Active%20Directory/Second-controleur-JCORP-DC02-et-licences.md).
@@ -52,4 +52,4 @@ Le socle est terminé, les deux VM sont en place, et **l'AP 1 est bouclée** : i
 
 ## Lien avec l'AP 2
 
-L'[AP 2](../AP%202/README.md) prévoit Dokploy et un site d'offres de serveurs de jeux avec sa base de données. La plateforme Grafana de l'AP 1 supervisera ensuite ce serveur, ses conteneurs et la disponibilité du site.
+L'[AP 2](../AP%202/README.md) a ajouté Dokploy et le site d'offres de serveurs de jeux Checkpoint, avec sa base de données. La plateforme Grafana de l'AP 1 supervise depuis le 3 décembre 2026 ce serveur, ses conteneurs, les serveurs de jeu et la disponibilité du site, avec une alerte Discord testée (T11 et T12).

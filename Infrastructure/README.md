@@ -4,15 +4,15 @@ Je regroupe ici les configurations techniques de mon projet JCorp, communes aux 
 
 | Documentation | Contenu | État |
 | --- | --- | --- |
-| [Feuille de route](Feuille-de-route.md) | Ordre AP 1/AP 2, ressources proposées et décisions | Préparée, étape 5 en cours |
+| [Feuille de route](Feuille-de-route.md) | Ordre AP 1/AP 2, ressources et décisions | **Terminée** — étapes 1 à 8 réalisées |
 | [Création des VM Linux](VM%20Linux/Creation-des-VM-Linux.md) | VM 705 `JCORP-SRV01` et 706 `JCORP-APP01`, image cloud, cloud-init et recette | Réalisée et vérifiée |
 | [GLPI](GLPI/GLPI.md) | Inventaire et assistance, AP 1 | **Terminé** — GLPI 11.0.13, inventaire et cycle de ticket démontrés |
-| [Grafana et Prometheus](Supervision/Grafana-Prometheus.md) | Supervision commune aux deux AP | **Installés le 19 novembre 2026**, alerte testée ; extension AP 2 à faire |
-| [Dokploy](Dokploy/Dokploy.md) | Déploiement du site et de sa base, AP 2 | **Installé le 26 novembre 2026** (v0.31.4), déploiements à venir |
+| [Grafana et Prometheus](Supervision/Grafana-Prometheus.md) | Supervision commune aux deux AP | **Installés le 19 novembre 2026**, alerte testée ; étendus à l'AP 2 le 3 décembre 2026 (site, conteneurs, serveurs de jeu) |
+| [Dokploy](Dokploy/Dokploy.md) | Déploiement du site et de sa base, AP 2 | **Installé le 26 novembre 2026** (v0.31.4) ; site et base déployés, mise à jour automatique à chaque commit |
 | [TrueNAS](TrueNAS/TrueNAS.md) | VM 704, stockage, jonction AD, partage Commun et lecteur S: par GPO | Opérationnel |
 | [Postes utilisateurs](Postes%20utilisateurs/Postes-utilisateurs.md) | Windows 11 et Debian joints au domaine, connexions AD validées | Opérationnels |
-| [Architecture du réseau](Architecture-du-reseau.md) | Plages IP, VLAN, pont Proxmox et machines virtuelles | En cours |
-| [HTTPS interne](HTTPS/HTTPS-interne.md) | Autorité JCorp Root CA, certificats de APP01 et SRV01, confiance par l'AD | **Réalisé le 4 décembre 2026** |
+| [Architecture du réseau](Architecture-du-reseau.md) | Plages IP, VLAN, pont Proxmox et machines virtuelles | À jour |
+| [HTTPS interne](HTTPS/HTTPS-interne.md) | Autorité JCorp Root CA, certificats de APP01 et SRV01, confiance des postes Windows (GPO) et Debian | **Réalisé le 4 décembre 2026**, poste Debian le 5 décembre |
 | [Active Directory, GPO, DHCP et contrôleurs de domaine](Active%20Directory/Active-Directory-GPO-DHCP-Controleurs-de-domaine.md) | Domaine, DNS, OU, comptes, DHCP, GPO et second contrôleur | Opérationnel |
 
 ## Périmètre et avancement retenus
@@ -23,21 +23,21 @@ Je conserve une infrastructure simple : Proxmox, réseau VLAN 700, deux contrôl
 - [x] DHCP contrôlé : bail Windows visible, passerelle et DNS AD corrigés dans les options de l'étendue.
 - [x] GPO configurées ; pas de campagne supplémentaire de tests des GPO générales prévue pour cette étape.
 - [x] Windows 11 joint au domaine et connexion d'un utilisateur AD validée.
-- [x] Second contrôleur de domaine fonctionnel, selon la validation de Joshua ; aucun nouveau diagnostic de réplication n'est présenté ici.
+- [x] Second contrôleur de domaine `JCORP-DC02` réinstallé et promu le 4 décembre 2026 : réplication testée dans les deux sens, panne de `JCORP-DC01` surmontée ([procédure](Active%20Directory/Second-controleur-JCORP-DC02-et-licences.md)).
 - [x] NAS, partage Commun et permissions terminés ; Joshua confirme les contrôles complémentaires du NAS.
 - [x] Lecteur Commun S: déployé par GPO et ouvert avec succès après reconnexion.
 - [x] Debian VM 702 joint à `ad.jcorp` dans l'OU `Postes` ; SSSD, identité AD et connexion graphique validés.
 
-- [x] VM 705 `JCORP-SRV01` et VM 706 `JCORP-APP01` créées le 12 novembre 2026 : Debian 13, IP fixes, résolution par le DNS AD, agent invité actif. Aucun service installé dessus à ce stade.
+- [x] VM 705 `JCORP-SRV01` et VM 706 `JCORP-APP01` créées le 12 novembre 2026 : Debian 13, IP fixes, résolution par le DNS AD, agent invité actif. GLPI et la supervision sont installés sur la 705, Dokploy et le site sur la 706.
 
 Le programme est complété le 29 octobre 2026 :
 
 - [x] AP 1 : GLPI pour l'inventaire et le cycle d'un ticket. *Réalisé le 12 novembre 2026 : GLPI 11.0.13 sur `JCORP-SRV01`, actions automatiques en service, comptes par défaut sécurisés, GLPI Agent 1.21 remontant l'inventaire de `JCORP-DC01`, ticket n° 1 créé, attribué, résolu et clos.*
 - [x] AP 1 : Grafana/Prometheus pour les métriques Windows/Linux et une alerte testée. *`JCORP-SRV01` et `JCORP-DC01` supervisés, alerte déclenchée puis résolue le 19 novembre 2026.*
-- [ ] AP 2 : Dokploy pour déployer un site d'offres de serveurs de jeux et sa base.
-- [ ] AP 2 : DNS/HTTPS, mise à jour depuis GitHub, logs, retour de version applicative et extension de la supervision.
+- [x] AP 2 : Dokploy pour déployer un site d'offres de serveurs de jeux et sa base. *Site Checkpoint et PostgreSQL 18, le 26 novembre 2026.*
+- [x] AP 2 : DNS/HTTPS, mise à jour depuis GitHub, logs, retour de version applicative et extension de la supervision. *Les 15 tests du [plan de validation](../AP%202/Plan-de-validation.md) réussis entre le 26 novembre et le 4 décembre 2026.*
 
-Les deux VM qui accueilleront ces services sont en place ; aucune de ces nouvelles installations applicatives n'est en revanche effectuée. La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus. Paiement réel et création automatique de VPS ne font pas partie de la première version du site.
+La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus. Le paiement reste simulé ; les serveurs de jeu sont créés automatiquement, les VPS et les bots Discord livrés à la main.
 
 ## Scripts
 

@@ -1,6 +1,6 @@
 # Feuille de route JCorp
 
-**Statut : réalisation engagée, mis à jour le 3 décembre 2026.** Cette feuille de route décrit les travaux acceptés pour les AP 1 et AP 2. Les deux VM Linux prévues sont créées et contrôlées depuis le 12 novembre 2026 ; GLPI et la supervision sont installés sur `JCORP-SRV01`  ; Dokploy est installé sur `JCORP-APP01` depuis le 26 novembre 2026 et y déploie le site Checkpoint.
+**Statut : terminée, mise à jour le 5 décembre 2026.** Cette feuille de route décrit les travaux acceptés pour les AP 1 et AP 2. Les huit étapes sont réalisées : socle, GLPI et supervision (AP 1), puis Dokploy, site Checkpoint, DNS/HTTPS, supervision étendue et démonstration (AP 2, 15 tests réussis).
 
 ## 1. Ordre de réalisation
 
@@ -10,10 +10,10 @@
 | 2 — partiellement couvert | Vérifier les ressources Proxmox et les paramètres disponibles | VMID/IP libres, RAM/CPU/disque disponibles, sortie réseau et résolution DNS confirmées. **VMID et IP contrôlés libres, ressources relevées sans audit formel** (hôte manifestement surdimensionné), réseau et résolution confirmés dans les VM créées |
 | 3 — terminé | Installer GLPI et son agent sur un poste pilote | **GLPI 11.0.13 installé, GLPI Agent 1.21 remontant l'inventaire de `JCORP-DC01`, ticket n° 1 créé, attribué, résolu et clos** ([procédure](GLPI/GLPI.md)) |
 | 4 — terminé | Installer Prometheus, Grafana et les collecteurs nécessaires | **Prometheus 2.53.3, Grafana 13.3.1, Node Exporter sur `JCORP-SRV01` et Windows Exporter sur `JCORP-DC01` ; tableau de bord en valeurs réelles, alerte déclenchée puis résolue le 19 novembre 2026** ([procédure](Supervision/Grafana-Prometheus.md)) |
-| 5 — Dokploy installé | Préparer les VM Linux et installer Dokploy | **Les deux VM sont créées ; Docker 29.10.1 et Dokploy v0.31.4 sont installés et sains sur `JCORP-APP01` depuis le 26 novembre 2026** ([procédure](Dokploy/Dokploy.md)) ; reste un premier déploiement sain |
-| 6 | Créer puis déployer le site et sa base | Catalogue et formulaire fonctionnels, données persistantes après redéploiement |
-| 7 | Configurer DNS/HTTPS et intégrer la supervision | URL fonctionnelle depuis un client, certificat valide dans le contexte retenu et disponibilité surveillée |
-| 8 | Réaliser la démonstration et terminer les preuves | Mise à jour depuis GitHub, consultation des logs et retour applicatif à une version connue |
+| 5 — terminé | Préparer les VM Linux et installer Dokploy | **Les deux VM sont créées ; Docker 29.10.1 et Dokploy v0.31.4 sont installés et sains sur `JCORP-APP01` depuis le 26 novembre 2026** ([procédure](Dokploy/Dokploy.md)) ; premier déploiement sain le 26 novembre |
+| 6 — terminé | Créer puis déployer le site et sa base | Catalogue et formulaire fonctionnels, données persistantes après redéploiement. **Site Checkpoint et PostgreSQL 18 déployés le 26 novembre 2026 ; T04 à T06 réussis** ([déploiement](../AP%202/Deploiement-Checkpoint.md)) |
+| 7 — terminé | Configurer DNS/HTTPS et intégrer la supervision | URL fonctionnelle depuis un client, certificat valide dans le contexte retenu et disponibilité surveillée. **`https://checkpoint.ad.jcorp` avec l'autorité interne JCorp (T01 à T03), supervision et alerte Discord du site (T11, T12)** ([HTTPS](HTTPS/HTTPS-interne.md)) |
+| 8 — terminé | Réaliser la démonstration et terminer les preuves | Mise à jour depuis GitHub, consultation des logs et retour applicatif à une version connue. **T07 à T10 réussis le 27 novembre 2026 ; les 15 tests du [plan de validation](../AP%202/Plan-de-validation.md) réussis** |
 
 ## 2. Deux VM supplémentaires retenues
 
@@ -44,22 +44,21 @@ Paramètres réseau effectivement appliqués : pont `vmbr2`, VLAN 700, passerell
 - [x] Vérifier la mémoire, les CPU et le stockage réellement disponibles. *Relevés le 12 novembre 2026 : 64 cœurs, 503 Gio de RAM dont 303 disponibles, 3,9 Tio libres sur `Raid5-VMs`. Relevé et non audit : l'hôte est partagé avec la promotion et sa mémoire allouée dépasse déjà sa mémoire physique, ce qui n'est pas de mon ressort.*
 - [x] Vérifier puis affecter les deux VMID, noms et IP. *705 `JCORP-SRV01` `10.2.101.153`, 706 `JCORP-APP01` `10.2.101.154`.*
 - [x] Choisir les versions Linux et applicatives compatibles ; les consigner. *Debian 13 trixie sur les deux VM. Côté applicatif, GLPI 11 exige PHP 8.2 minimum et MariaDB 10.6 minimum : Debian 13 livre PHP 8.4 et MariaDB 11, la pile est donc compatible. Grafana 13.3.1 et Prometheus 2.53.3 relevés le 19 novembre 2026 ; Docker 29.10.1 et Dokploy v0.31.4 relevés le 26 novembre 2026.*
-- [ ] Définir les URL internes : propositions `glpi.ad.jcorp`, `grafana.ad.jcorp`, `dokploy.ad.jcorp` et `checkpoint.ad.jcorp`. *`checkpoint.ad.jcorp` créée le 26 novembre 2026 ; les autres restent à créer.*
-- [ ] Définir le contexte du site : démonstration interne ou publication Internet autorisée. L'installation ne suppose pas une ouverture automatique vers Internet.
-- [ ] Choisir le certificat : autorité de laboratoire approuvée par les clients pour les noms internes, ou domaine public maîtrisé et méthode de validation adaptée. Un nom `.jcorp` interne ne recevra pas un certificat public classique.
+- [x] Définir les URL internes : `glpi.ad.jcorp`, `grafana.ad.jcorp`, `dokploy.ad.jcorp` et `checkpoint.ad.jcorp`. *`checkpoint.ad.jcorp` créée le 26 novembre 2026, les trois autres le 4 décembre 2026, toutes en HTTPS.*
+- [x] Définir le contexte du site : démonstration interne ou publication Internet autorisée. *Démonstration interne au laboratoire, aucune publication sur Internet.*
+- [x] Choisir le certificat : autorité de laboratoire approuvée par les clients pour les noms internes, ou domaine public maîtrisé et méthode de validation adaptée. Un nom `.jcorp` interne ne recevra pas un certificat public classique. *Autorité de laboratoire « JCorp Root CA », le 4 décembre 2026 ([HTTPS interne](HTTPS/HTTPS-interne.md)).*
 - [x] Choisir le nom du site et la technologie du site et de sa base. *Checkpoint, Next.js et PostgreSQL, déployés par Dokploy avec un serveur Minecraft de démonstration ; Pelican écarté (voir [AP 2](../AP%202/README.md#choix-techniques-du-19-novembre-2026)).*
-- [ ] Faire valider les sujets des AP par l'enseignant avant de figer les livrables.
 
 ## 4. Supervision entre les deux AP
 
 En AP 1, Prometheus collecte les métriques des machines pilotes ; Grafana les affiche et porte les alertes retenues. En AP 2, la même supervision est étendue au serveur Dokploy et à ses conteneurs, avec un contrôle HTTP du site.
 
-Le tableau Dokploy reste utile à l'exploitation des applications et peut aussi proposer des notifications. Grafana apporte ici une vue commune à l'infrastructure et aux applications. Le choix exact des collecteurs et de l'intégration Dokploy sera arrêté selon les versions installées.
+Le tableau Dokploy reste utile à l'exploitation des applications et peut aussi proposer des notifications. Grafana apporte ici une vue commune à l'infrastructure et aux applications. Réalisé le 3 décembre 2026 : la VM `JCORP-APP01`, ses conteneurs, le site (sonde HTTPS) et les serveurs de jeu sont dans le tableau JCorp de Grafana ([étape 15](../AP%202/Deploiement-Checkpoint.md)).
 
 ## 5. Méthode documentaire
 
 Chaque procédure distingue **prévu**, **réalisé** et **vérifié**. Elle conserve les versions, paramètres effectivement appliqués, étapes, résultat attendu, résultat observé, incidents et corrections.
 
-Les captures sont ajoutées après les actions, avec une légende décrivant ce qu'elles prouvent. Les dossiers images contiennent pour le moment un guide de collecte, pas des captures fictives. Les secrets et jetons ne sont pas conservés dans les procédures ou captures.
+Les captures sont ajoutées après les actions, avec une légende décrivant ce qu'elles prouvent. Les dossiers images contiennent uniquement des captures réelles, avec leur guide. Les secrets et jetons ne sont pas conservés dans les procédures ou captures.
 
 Les critères de recette de l'AP 2 figurent dans son [plan de validation](../AP%202/Plan-de-validation.md).

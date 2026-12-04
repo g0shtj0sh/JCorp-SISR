@@ -1,6 +1,6 @@
 # Dokploy — Plateforme de déploiement
 
-**AP 2 — Docker et Dokploy installés et sains sur `JCORP-APP01` depuis le 26 novembre 2026, compte administrateur créé ; projet, site, base et serveur de jeu restent à déployer.**
+**AP 2 — Docker et Dokploy installés et sains sur `JCORP-APP01` depuis le 26 novembre 2026 ; projet Checkpoint, site, base PostgreSQL et HTTPS en service, déploiement automatique à chaque commit ([déploiement](../../AP%202/Deploiement-Checkpoint.md)).**
 
 ## Objectif
 
@@ -139,17 +139,17 @@ J'ai créé ce compte moi-même, avec un mot de passe propre à Dokploy qui n'ap
 ## Étapes prévues
 
 - [x] Vérifier les ressources et affecter des paramètres réseau libres. *VMID 706 et IP `10.2.101.154` contrôlés libres puis affectés le 12 novembre 2026.*
-- [x] Préparer Linux et les accès d'administration nécessaires. *Debian 13 installée, accès SSH par clé opérationnel. Reste à définir un mot de passe local pour la console.*
+- [x] Préparer Linux et les accès d'administration nécessaires. *Debian 13 installée, accès SSH par clé opérationnel. Choix final : accès par clé SSH seule, sans mot de passe local (justifié dans la [création des VM Linux](../VM%20Linux/Creation-des-VM-Linux.md)).*
 - [x] Installer Dokploy selon ses prérequis et relever les versions. *Docker 29.10.1 depuis le dépôt officiel, Dokploy v0.31.4, script lu avant exécution, compte administrateur créé le 26 novembre 2026.*
 - [x] Créer le projet et son environnement de démonstration. *Suite dans la [procédure de déploiement de Checkpoint](../../AP%202/Deploiement-Checkpoint.md).*
-- [ ] Préparer le dépôt applicatif et sa configuration de déploiement.
+- [x] Préparer le dépôt applicatif et sa configuration de déploiement. *[g0shtj0sh/checkpoint](https://github.com/g0shtj0sh/checkpoint), Next.js 16, Node 22.*
 - [x] Déployer la base avec son stockage persistant. *PostgreSQL 18, sans port publié.*
-- [ ] Déployer le site et vérifier la connexion à la base.
-- [ ] Configurer le nom DNS, le routage HTTP et le certificat adapté. *Nom et routage HTTP faits (`checkpoint.ad.jcorp`), certificat à faire.*
-- [ ] Tester les fonctions du site depuis le poste client.
-- [ ] Déployer une modification identifiable depuis GitHub et observer les logs.
-- [ ] Revenir à une version applicative connue et vérifier les fonctions.
-- [ ] Déployer le serveur Minecraft de démonstration et s'y connecter.
+- [x] Déployer le site et vérifier la connexion à la base. *`DATABASE_URL` dans Dokploy, T01 et T02 réussis le 26 novembre 2026.*
+- [x] Configurer le nom DNS, le routage HTTP et le certificat adapté. *`checkpoint.ad.jcorp` et `dokploy.ad.jcorp` en HTTPS, certificat de l'autorité JCorp porté par Traefik, le 4 décembre 2026 ([HTTPS interne](../HTTPS/HTTPS-interne.md)).*
+- [x] Tester les fonctions du site depuis le poste client. *T04 à T06 réussis le 27 novembre 2026.*
+- [x] Déployer une modification identifiable depuis GitHub et observer les logs. *T07 à T09 réussis le 27 novembre 2026.*
+- [x] Revenir à une version applicative connue et vérifier les fonctions. *T10 réussi le 27 novembre 2026.*
+- [x] Déployer le serveur Minecraft de démonstration et s'y connecter. *Créé par le provisionneur à chaque achat plutôt que par Dokploy (étape 14 du déploiement) ; client Minecraft connecté le 4 décembre 2026 (T14).*
 - [ ] Ajouter le serveur et les conteneurs à la supervision de l'AP 1.
 
 Le retour de version porte d'abord sur une modification visuelle compatible avec la base. Une ancienne image applicative ne restaure pas les données ni une migration de schéma : le test prévu n'utilise pas de migration destructive.

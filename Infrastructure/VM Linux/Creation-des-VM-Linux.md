@@ -1,6 +1,6 @@
 # Création des deux VM Linux de services
 
-**Statut : réalisé et vérifié le 12 novembre 2026.** Les deux VM Linux décidées le 29 octobre 2026 sont créées, démarrées et contrôlées. Aucun service applicatif n'est encore installé dessus : GLPI, la supervision et Dokploy font l'objet de leurs propres procédures.
+**Statut : réalisé et vérifié le 12 novembre 2026.** Les deux VM Linux décidées le 29 octobre 2026 sont créées, démarrées et contrôlées. Les services installés ensuite (GLPI et la supervision sur la 705, Dokploy et le site sur la 706) font l'objet de leurs propres procédures.
 
 ## Objectif
 

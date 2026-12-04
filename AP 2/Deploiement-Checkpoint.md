@@ -1,6 +1,6 @@
 # Checkpoint — Déploiement avec Dokploy
 
-**AP 2 — En cours depuis le 26 novembre 2026, mis à jour le 3 décembre 2026 : un achat sur le site crée désormais un vrai serveur de jeu Docker, joignable et pilotable depuis le panel de l'espace client ; testé de bout en bout avec Minecraft ; panel complet (fichiers, sauvegardes, tâches, réglages) et consoles de Garry's Mod et d'Unturned (étape 16). Site v1.1 redéployé automatiquement, paiement simulé, pages légales conformes, recette T04 à T10 réussie, supervision dans Grafana. Le HTTPS reste à faire.**
+**AP 2 — Terminé, mis à jour le 5 décembre 2026 : site Checkpoint en ligne à `https://checkpoint.ad.jcorp`, redéployé automatiquement à chaque commit ; un achat crée un vrai serveur de jeu Docker, joignable et pilotable depuis le panel de l'espace client (fichiers, sauvegardes, tâches, réglages, console pour chaque jeu) ; paiement simulé, pages légales conformes ; supervision et alerte Discord du site ; les 15 tests du [plan de validation](Plan-de-validation.md) sont réussis.**
 
 Cette procédure suit le déploiement de **Checkpoint**, le site de JCorp, sur la plateforme Dokploy installée sur `JCORP-APP01` ([procédure d'installation](../Infrastructure/Dokploy/Dokploy.md)). Le contenu attendu du site est décrit dans le [cahier des charges](Site-hebergement-jeux.md) et la recette dans le [plan de validation](Plan-de-validation.md).
 
@@ -751,7 +751,8 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
 - [x] Ajouter `JCORP-APP01`, le site et les serveurs de jeu à la supervision. *Tableau JCorp, le 3 décembre 2026 (étape 15).*
-- [x] Compléter le panel et donner une console à chaque jeu. *Minecraft, Garry's Mod, Unturned et FiveM le 3 décembre 2026 (étape 16) ; console FiveM à tester avec une vraie clé.*
+- [x] Se connecter au serveur de jeu depuis un client Minecraft. *Test T14 le 4 décembre 2026.*
+- [x] Compléter le panel et donner une console à chaque jeu. *Minecraft, Garry's Mod, Unturned et FiveM le 3 décembre 2026 (étape 16) ; console FiveM non testée avec une vraie clé Cfx.re, choix assumé (étape 16).*
 
 ## Limites
 

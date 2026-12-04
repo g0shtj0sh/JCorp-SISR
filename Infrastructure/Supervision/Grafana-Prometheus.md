@@ -872,7 +872,7 @@ Mise en place : copie du fichier dans `/etc/grafana/provisioning/alerting/`, pui
 | Notification | alerte et résolution reçues hors de Grafana | messages Discord FIRING à 15:11 puis RESOLVED | Oui |
 | Alertes complémentaires | règles chargées depuis un fichier versionné, évaluées sans erreur | 16 règles, origine `file`, 0 erreur après correction de l'UID | Oui |
 | Tableau JCorp | toutes les sections alimentées, aucun panneau vide | 57 panneaux affichant des valeurs réelles | Oui |
-| Extension AP 2 | hôte, conteneurs et site observables | — | À faire |
+| Extension AP 2 | hôte, conteneurs et site observables | `JCORP-APP01`, site (sonde HTTPS) et serveurs de jeu dans le tableau JCorp ; alerte « Site Checkpoint injoignable » reçue sur Discord | Oui (T11 le 3/12, T12 le 4/12) |
 
 Voir le [guide des captures](images/README.md).
 
