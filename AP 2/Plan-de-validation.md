@@ -1,6 +1,6 @@
 # AP 2 — Plan de validation et preuves
 
-**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11, T13 et T15 réussis le 3 décembre 2026 ; T03 et T12 réalisés le 4 décembre 2026 ; T14 reste à faire.**
+**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11, T13 et T15 réussis le 3 décembre 2026 ; T12 et T14 réussis et T03 réalisé le 4 décembre 2026.**
 
 Avant la recette, consigner les versions Linux, Docker, Dokploy, application et base, le commit testé, l'URL, la date et l'opérateur.
 
@@ -17,9 +17,9 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | T09 | Consulter les journaux | Requête ou démarrage identifiable, aucun secret visible | **Réussi le 27/11/2026** : démarrage de la 1.1.0 lisible, 0 ligne sensible sur 48 h |
 | T10 | Rétablir la version précédente | Ancien rendu retrouvé, site et base toujours fonctionnels | **Réussi le 27/11/2026** : `git revert`, version 1.0.0 en ligne, données intactes |
 | T11 | Consulter Grafana | Mesures hôte/conteneurs et contrôle HTTP présents | **Réussi le 03/12/2026** : VM `JCORP-APP01`, contrôle HTTP du site et une section par serveur de jeu dans le tableau JCorp ; conteneurs de Dokploy non suivis un par un |
-| T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | **Réalisé le 04/12/2026** ([détail](#test-t12-du-4-décembre-2026)) : site arrêté à 18:50:00, alerte envoyée par Grafana à 18:51:39, site relancé à 18:52:27, résolution envoyée à 18:52:39 ; réception des deux messages sur Discord à confirmer par une capture |
+| T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | **Réussi le 04/12/2026** ([détail](#test-t12-du-4-décembre-2026)) : site arrêté à 18:50:00, alerte envoyée par Grafana à 18:51:39, site relancé à 18:52:27, résolution envoyée à 18:52:39 ; les deux messages sont bien arrivés dans le salon Discord ([alerte](images/64-t12-discord-alerte.png), [résolution](images/65-t12-discord-resolue.png)) → **Réussi** |
 | T13 | Déployer le serveur Minecraft dans Dokploy | Conteneur sain, port 25565 joignable | **Réussi le 03/12/2026**, par le provisionneur plutôt que Dokploy : conteneur `cp-mc-f6898d` sain, port 25565 joignable depuis le poste ; rejoué de bout en bout le même jour avec `mc-582d39` (en ligne en 64 s, protocole Minecraft vérifié) |
-| T14 | Se connecter au serveur depuis un client Minecraft | Connexion réussie au monde de démonstration | À faire : port joignable et console fonctionnelle, connexion d'un vrai client Minecraft à effectuer |
+| T14 | Se connecter au serveur depuis un client Minecraft | Connexion réussie au monde de démonstration | **Réussi le 04/12/2026** : mon client Minecraft 26.3 (compte `_j0shID_`) rejoint le serveur `mc-a07e0a` sur `checkpoint.ad.jcorp:25565` ; la console du panel affiche `_j0shID_ joined the game` et le compteur passe à 1/20 ([capture](images/66-t14-client-minecraft.png)). Juste avant, un plantage en boucle a été trouvé et corrigé ([incident](Deploiement-Checkpoint.md#incident--serveur-minecraft-qui-plante-en-boucle-après-un-changement-de-logiciel)) |
 | T15 | Observer la mémoire de la VM avec le jeu actif | Marge suffisante ou passage à 6 Go justifié par les mesures | **Fait le 03/12/2026** : 2,5 Gio libres seulement avant tout serveur, VM passée à 10 Gio ; un serveur Minecraft utilise 1,9 Gio |
 
 T12 porte sur le site de démonstration, pas sur les services AD/DNS/DHCP. T10 utilise une modification compatible avec la base et ne prétend pas tester une restauration de données.
@@ -47,7 +47,13 @@ docker service scale checkpoint-checkpointsite-g57dks=1
 | 18:52:27 | site relancé ; 200 huit secondes plus tard | sortie de `curl` |
 | 18:52:39 | résolution envoyée | même ligne de journal, 2e envoi |
 
-Aucune erreur d'envoi vers Discord dans le journal de Grafana. **Reste à faire :** capture des messages `[FIRING]` et `[RESOLVED]` dans le salon Discord, que je n'ai pas encore relevée.
+Aucune erreur d'envoi vers Discord dans le journal de Grafana, et j'ai vérifié la réception dans le salon : message `Firing` reçu à 18:52 (heure de Discord) puis `Resolved` juste après.
+
+![Alerte « Site Checkpoint injoignable » reçue sur Discord](images/64-t12-discord-alerte.png)
+
+![Résolution de l'alerte reçue sur Discord](images/65-t12-discord-resolue.png)
+
+**Résultat : T12 réussi.**
 
 ## Recette du 27 novembre 2026 (T04 à T10)
 

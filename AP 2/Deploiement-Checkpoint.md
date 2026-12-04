@@ -723,6 +723,18 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
   - Factures des VPS et bots Discord : elles n'apparaissaient pas dans l'espace client, car une facture n'y était rattachée qu'au serveur de jeu créé. Une colonne `client` est ajoutée à la table `demandes` (créée automatiquement au démarrage), et la liste des factures lit les deux liens. Ces produits restent à livraison manuelle, affichée comme telle.
   - Page Statut : la sonde suivie est désormais `https://checkpoint.ad.jcorp/`.
 
+### Incident — Serveur Minecraft qui plante en boucle après un changement de logiciel
+
+**Symptôme (4 décembre 2026, pendant T14) :** le serveur `mc-a07e0a` restait affiché « Installation » dans le panel. En réalité, il avait planté et redémarré 16 fois de suite. Dans la console : `IllegalStateException: Overworld settings missing`.
+
+**Cause :** le monde avait été créé par **Paper**, puis le serveur est passé en **Vanilla** depuis l'onglet Réglages. Paper range le Nether et l'End dans des dossiers à part et n'écrit pas `world_gen_settings.dat`, alors que Vanilla 26.3 en a besoin : Vanilla ne pouvait pas lire ce monde. Docker relançait le conteneur à chaque plantage (`--restart unless-stopped`), sans fin, et le site ne le voyait pas.
+
+**Correction immédiate :** j'ai déplacé l'ancien monde dans `anciens-mondes/world-paper` (rien supprimé) ; Vanilla a créé un monde neuf et le serveur a démarré en 5,6 s.
+
+**Correction durable** (dépôt `checkpoint`, commit `4906aa6`) :
+- **Minecraft :** quand le logiciel change de famille (Paper/Purpur ↔ Vanilla/Fabric) ou qu'on revient à une version plus ancienne, le provisionneur arrête le serveur et range l'ancien monde dans `anciens-mondes/<logiciel>-<version>-<date>/` avant de recréer le conteneur. Le client est prévenu dans la fenêtre de confirmation, et le message est écrit dans la console. Entre Paper et Purpur, ou entre Vanilla et Fabric, le monde est gardé.
+- **Tous les jeux :** le provisionneur lit le nombre de redémarrages de chaque conteneur. À **3 plantages en 10 minutes**, il arrête le serveur, le passe en **Erreur** et affiche la dernière erreur de la console, au lieu de laisser « Installation » tourner en boucle.
+
 ## Étapes prévues
 
 - [x] Créer le projet et son environnement. *`Checkpoint`, environnement unique `production`.*
