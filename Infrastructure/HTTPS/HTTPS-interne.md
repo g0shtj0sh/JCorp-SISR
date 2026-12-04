@@ -81,7 +81,7 @@ certutil -dspublish -f C:\JCorp\jcorp-ca.crt RootCA   # publie le certificat de 
 certutil -pulse                                        # applique tout de suite (sinon : au prochain gpupdate)
 ```
 
-`certutil -dspublish … RootCA` range le certificat **public** de l'autorité dans la configuration de l'Active Directory. Chaque machine du domaine le recopie ensuite d'elle-même dans son magasin « Autorités de certification racines de confiance ». Il n'y a pas de GPO à créer : c'est le mécanisme prévu par Windows.
+`certutil -dspublish … RootCA` range le certificat **public** de l'autorité dans la configuration de l'Active Directory. Chaque machine du domaine le recopie ensuite d'elle-même dans son magasin « Autorités de certification racines de confiance ». C'est le mécanisme prévu par Windows, mais il ne m'a pas suffi pour le poste 701 (voir plus bas) : j'ai ajouté une GPO qui pose la racine directement.
 
 Les serveurs Linux, eux, l'approuvent par `update-ca-certificates` (fichier `/usr/local/share/ca-certificates/jcorp-ca.crt`), ce qui sert à Prometheus pour sonder le site en HTTPS.
 
@@ -95,14 +95,26 @@ Les serveurs Linux, eux, l'approuvent par `update-ca-certificates` (fichier `/us
 | Magasin racine de DC01 | `CN=JCorp Root CA, O=JCorp, C=FR` présent |
 | Sonde Prometheus `https://checkpoint.ad.jcorp/` | `probe_success 1`, `probe_http_ssl 1` |
 
+### Poste 701 : « Non sécurisé » puis corrigé (4 décembre 2026)
+
+**Prévu :** le poste 701 reçoit la racine comme les DC, grâce à `certutil -dspublish`.
+
+**Constaté :** Edge sur le poste 701 affichait « Non sécurisé » sur `https://checkpoint.ad.jcorp`, alors que le certificat servi était correct (vérifié avec `openssl s_client` et la racine). Le poste n'approuvait donc pas encore l'autorité : la copie depuis l'AD ne se fait qu'au rafraîchissement des stratégies, et elle n'avait pas eu lieu sur ce poste.
+
+**Correction :** GPO **`JCORP-Racine-CA`**, liée à la racine du domaine (`DC=ad,DC=jcorp`). Elle écrit le certificat de l'autorité dans `HKLM\SOFTWARE\Policies\Microsoft\SystemCertificates\Root\Certificates\10E627F59FB44C2D9407495800D13DA9D7037194` (l'empreinte SHA-1 de « JCorp Root CA »), c'est-à-dire ce que fait la console GPO dans *Configuration ordinateur > Paramètres Windows > Paramètres de sécurité > Stratégies de clé publique > Autorités de certification racines de confiance*. Toute machine du domaine l'applique au démarrage.
+
+**Vérifié :** après le redémarrage du poste 701, Edge affiche le cadenas sans avertissement.
+
+![HTTPS sur le poste 701](../../AP%202/images/67-t03-site-https-poste701.png)
+
 ## Surveillance de l'expiration
 
 La sonde du site passe en HTTPS, et une règle Grafana « Certificat du site bientôt expiré » prévient sur Discord **30 jours avant l'expiration** (mesure `probe_ssl_earliest_cert_expiry`, 825 jours restants le 4/12). Pour renouveler : `jcorp-ca.sh cert app01 …`, puis recopier `app01.crt`/`app01.key` dans le dossier de Traefik, qui les recharge seul.
 
 ## Limites
 
-- **Non vérifié sur le poste Windows 11 (701) ni sur le poste Debian (702)** dans un navigateur. Le poste 701 est dans `OU=Postes` et reçoit le certificat comme les DC (même mécanisme), mais la capture du cadenas reste à faire. Le poste Debian n'approuve pas l'autorité : il faudrait y déposer le certificat (`update-ca-certificates`, et le magasin de Firefox).
-- Un PC **hors domaine** (le mien chez moi) affiche l'avertissement, sauf si j'importe `jcorp-ca.crt` à la main.
+- **Non fait sur le poste Debian (702)** : il n'approuve pas l'autorité ; il faudrait y déposer le certificat (`update-ca-certificates`, et le magasin de Firefox). Le poste Windows 11 (701) est vérifié (voir plus haut).
+- Un PC **hors domaine** (le mien chez moi) affiche l'avertissement, sauf si j'importe `jcorp-ca.crt` à la main : *Installer le certificat > Ordinateur local > Autorités de certification racines de confiance*, puis fermer complètement le navigateur.
 - Pas de liste de révocation (CRL) : si une clé de serveur fuyait, je ne pourrais pas annuler son certificat ; je referais l'autorité.
 - Le HTTPS s'arrête à Traefik/Apache : entre eux et l'application (même machine ou réseau Docker interne), le trafic reste en HTTP, ce qui est l'usage courant.
 

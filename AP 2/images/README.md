@@ -50,7 +50,7 @@ Ce dossier accompagne la [procédure de déploiement de Checkpoint](../Deploieme
 | `64-t12-discord-alerte.png` | T12 : alerte « Site Checkpoint injoignable » reçue dans le salon Discord | **Produite** |
 | `65-t12-discord-resolue.png` | T12 : message de résolution reçu après la relance du site | **Produite** |
 | `66-t14-client-minecraft.png` | T14 : mon client Minecraft connecté au serveur, joueur visible dans la console du panel | **Produite** |
-| — | Site HTTPS (cadenas sur le poste 701) | Non produite |
+| `67-t03-site-https-poste701.png` | T03 : `https://checkpoint.ad.jcorp` dans Edge sur le poste 701, cadenas sans avertissement | **Produite** |
 
 ## Règles retenues
 

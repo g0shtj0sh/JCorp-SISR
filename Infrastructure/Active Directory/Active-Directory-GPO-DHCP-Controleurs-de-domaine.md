@@ -168,6 +168,8 @@ J'ai ensuite ajouté une dixième GPO JCorp, **JCORP-Utilisateurs-LecteursReseau
 
 Le 4 décembre 2026, j'ai ajouté une onzième GPO, **JCORP-Postes-DNS**, liée à l'OU **Postes** : un script de démarrage donne aux postes les deux DNS `10.2.101.10` et `10.2.101.151`, pour qu'ils trouvent encore le domaine si DC01 est arrêté ([détails et test de panne](Second-controleur-JCORP-DC02-et-licences.md#8-correction-appliquée--gpo-jcorp-postes-dns--4-décembre-2026)). Ce jour-là, j'ai aussi constaté que le poste Windows `USER1` était resté dans le conteneur `Computers` : je l'ai rangé dans `OU=Postes`.
 
+Le même jour, j'ai ajouté une douzième GPO, **JCORP-Racine-CA**, liée à la racine du domaine : elle installe le certificat de l'autorité interne « JCorp Root CA » dans les autorités racines de confiance de toutes les machines du domaine, pour que le site s'ouvre en HTTPS sans avertissement ([détails](../HTTPS/HTTPS-interne.md#poste-701--non-sécurisé-puis-corrigé-4-décembre-2026)).
+
 Les GPO de postes nécessitent la jonction à `ad.jcorp` et le placement dans `OU=Postes`. Les commandes `gpupdate /force` et `gpresult /r` restent des moyens de diagnostic si nécessaire ; elles n'ont pas été réexécutées pendant ce contrôle DHCP. Les stratégies de mots de passe du domaine se configurent au niveau du domaine, et non dans l'OU `Utilisateurs`.
 
 Pour afficher la liste réelle des GPO créées sur le domaine depuis Windows PowerShell, j'utilise :

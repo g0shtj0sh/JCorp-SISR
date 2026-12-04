@@ -1,6 +1,6 @@
 # AP 2 — Plan de validation et preuves
 
-**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11, T13 et T15 réussis le 3 décembre 2026 ; T12 et T14 réussis et T03 réalisé le 4 décembre 2026.**
+**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11, T13 et T15 réussis le 3 décembre 2026 ; T03, T12 et T14 réussis le 4 décembre 2026 : les 15 tests sont réussis.**
 
 Avant la recette, consigner les versions Linux, Docker, Dokploy, application et base, le commit testé, l'URL, la date et l'opérateur.
 
@@ -8,7 +8,7 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | --- | --- | --- | --- |
 | T01 | Déployer depuis le dépôt source | Déploiement réussi, services sains | **Réussi le 26/11/2026** : commit `4882a99`, après l'incident Node 18 ([procédure](Deploiement-Checkpoint.md#étape-6--application-dans-dokploy)) |
 | T02 | Ouvrir le site depuis le client | Nom DNS résolu et page accessible | **Réussi le 26/11/2026** : `http://checkpoint.ad.jcorp` depuis la VM 701 |
-| T03 | Vérifier HTTPS | Certificat valide et approuvé dans le contexte retenu | **Réussi le 04/12/2026** sur les serveurs et les deux DC : autorité interne « JCorp Root CA » publiée dans l'AD, `https://checkpoint.ad.jcorp` (et dokploy, glpi, grafana) accepté sans erreur par `Invoke-WebRequest` sur DC01 et DC02, `http://` redirigé ; capture du cadenas sur le poste 701 à faire ([procédure](../Infrastructure/HTTPS/HTTPS-interne.md)) |
+| T03 | Vérifier HTTPS | Certificat valide et approuvé dans le contexte retenu | **Réussi le 04/12/2026** sur les serveurs et les deux DC : autorité interne « JCorp Root CA » publiée dans l'AD, `https://checkpoint.ad.jcorp` (et dokploy, glpi, grafana) accepté sans erreur par `Invoke-WebRequest` sur DC01 et DC02, `http://` redirigé ; sur le **poste 701** (Edge), cadenas affiché sans avertissement après l'ajout de la GPO `JCORP-Racine-CA` et un redémarrage, capture `images/67-t03-site-https-poste701.png` ([procédure](../Infrastructure/HTTPS/HTTPS-interne.md)) |
 | T04 | Consulter le catalogue et une offre | Contenu issu de la base, données cohérentes | **Réussi le 27/11/2026** : 19 jeux, 2 VPS, 1 bot en base ; prix identiques sur le site |
 | T05 | Envoyer une demande simulée valide | Confirmation et enregistrement en base | **Réussi le 27/11/2026** : référence `CP-B0E995A7`, ligne présente en base |
 | T06 | Envoyer un formulaire incomplet | Erreurs compréhensibles, absence d'enregistrement invalide | **Réussi le 27/11/2026** : deux erreurs sous leurs champs, aucune ligne ajoutée |
