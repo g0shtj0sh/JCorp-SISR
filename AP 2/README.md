@@ -1,6 +1,6 @@
 # AP 2 — Hébergement d'un site avec Docker et Dokploy
 
-**Statut au 5 décembre 2026 : AP 2 terminée, les 15 tests du [plan de validation](Plan-de-validation.md) sont réussis.** Le site Checkpoint est en ligne à `https://checkpoint.ad.jcorp` (autorité interne JCorp, cadenas vérifié sur les postes Windows et Debian), déployé automatiquement par Dokploy à chaque commit ; paiement simulé et pages légales conformes ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel de l'espace client, et un client Minecraft s'y connecte ; le site et les serveurs de jeu sont supervisés dans Grafana, avec une alerte Discord testée.
+**Statut au 5 décembre 2026 : AP 2 terminée, les 15 tests du [plan de validation](Plan-de-validation.md) sont réussis.** Le site Checkpoint est en ligne à `https://checkpoint.ad.jcorp` (autorité interne JCorp, cadenas vérifié sur les postes Windows et Debian), déployé automatiquement par Dokploy à chaque commit ; paiement simulé et pages légales conformes ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel de l'espace client, et un client Minecraft s'y connecte ; le site et les serveurs de jeu sont supervisés dans Grafana, avec une alerte Discord testée. **Les offres VPS et bots Discord sont encore en développement** (voir les limites).
 
 ## Objectif
 
@@ -53,6 +53,8 @@ Pour l'oral : [ce que je dois savoir expliquer](A-savoir-expliquer.md) (Dokploy,
 Le 27 novembre 2026, les noms de domaine et le VPS Pterodactyl ont été retirés de l'offre : le second faisait doublon avec les serveurs de jeux, les premiers sortaient du métier d'hébergeur de jeux.
 
 Le site n'effectue aucun paiement réel. En revanche, chaque achat d'un serveur de jeu crée un vrai conteneur Docker, piloté par le panel de l'espace client ; le panel est développé dans le site, sans Pterodactyl.
+
+Les offres **VPS (Linux et Windows) et hébergement de bots Discord** sont **en développement** : la commande et le paiement simulé fonctionnent, mais aucun serveur n'est créé automatiquement (livraison manuelle, affichée comme telle), et l'affichage de leurs factures dans l'espace client, corrigé le 4 décembre 2026, n'a pas encore été vérifié par une vraie commande. Elles sortent du périmètre de la recette T01 à T15, qui porte sur le site et les serveurs de jeu.
 
 Le site reste interne au laboratoire : nom `checkpoint.ad.jcorp` dans le DNS de l'AD et certificat signé par l'autorité interne JCorp ; aucune publication sur Internet. Le chantier global de sauvegarde/restauration et la segmentation complète ne sont pas ajoutés au périmètre.
 

@@ -37,7 +37,7 @@ Le programme est complété le 29 octobre 2026 :
 - [x] AP 2 : Dokploy pour déployer un site d'offres de serveurs de jeux et sa base. *Site Checkpoint et PostgreSQL 18, le 26 novembre 2026.*
 - [x] AP 2 : DNS/HTTPS, mise à jour depuis GitHub, logs, retour de version applicative et extension de la supervision. *Les 15 tests du [plan de validation](../AP%202/Plan-de-validation.md) réussis entre le 26 novembre et le 4 décembre 2026.*
 
-La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus. Le paiement reste simulé ; les serveurs de jeu sont créés automatiquement, les VPS et les bots Discord livrés à la main.
+La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus. Le paiement reste simulé ; les serveurs de jeu sont créés automatiquement, les offres VPS et bots Discord sont encore en développement (livraison manuelle, factures non vérifiées par une vraie commande).
 
 ## Scripts
 

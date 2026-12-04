@@ -6,7 +6,7 @@ Je documente l'infrastructure JCorp réalisée sur Proxmox et son évolution au 
 | --- | --- | --- |
 | [Infrastructure commune](Infrastructure/README.md) | Réseau, AD, DNS, DHCP, GPO, postes, NAS et HTTPS interne | **Terminée** : deux contrôleurs de domaine (réplication et panne de DC01 testées), deux VM Linux de services, autorité de certification JCorp approuvée par les postes Windows et Debian |
 | [AP 1](AP%201/README.md) | Administrer le parc, gérer le support avec GLPI et superviser avec Grafana/Prometheus | Socle réalisé, **GLPI et supervision terminés** (inventaire, ticket, tableau de bord et alerte testée) |
-| [AP 2](AP%202/README.md) | Déployer avec Dokploy un site de présentation d'offres de serveurs de jeux et sa base | **Terminée** : site Checkpoint en ligne à `https://checkpoint.ad.jcorp`, déployé automatiquement par Dokploy ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel ; supervision et alerte Discord du site testées ; **les 15 tests du plan de validation sont réussis** |
+| [AP 2](AP%202/README.md) | Déployer avec Dokploy un site de présentation d'offres de serveurs de jeux et sa base | **Terminée** : site Checkpoint en ligne à `https://checkpoint.ad.jcorp`, déployé automatiquement par Dokploy ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel ; supervision et alerte Discord du site testées ; **les 15 tests du plan de validation sont réussis** ; offres VPS et bots Discord encore en développement |
 
 ## Accès pour la démonstration
 
@@ -40,7 +40,7 @@ Les preuves et les limites des contrôles sont précisées dans chaque documenta
 
 L'AP 1 ajoute **GLPI** pour l'inventaire et le suivi d'un ticket — réalisé le 12 novembre 2026, avec une machine du parc inventoriée automatiquement et un incident traité de la création à la clôture — ainsi que **Grafana et Prometheus** pour les tableaux de bord et une alerte testée — réalisé le 19 novembre 2026, avec `JCORP-SRV01` et `JCORP-DC01` supervisés et une alerte déclenchée puis résolue lors d'une panne simulée. L'AP 2 ajoute **Dokploy**, un **site web avec une base de données**, un nom DNS et HTTPS, puis la supervision de ces nouveaux services par la plateforme de l'AP 1 — réalisé du 26 novembre au 5 décembre 2026, avec les 15 tests du [plan de validation](AP%202/Plan-de-validation.md) réussis.
 
-Le site s'inspire du type de catalogue de [Nexus Games](https://nexus-games.com/) : offres de serveurs de jeux, caractéristiques et contact, avec une identité propre au projet. Le paiement est simulé. Un achat de serveur de jeu crée en revanche un vrai serveur Docker (Minecraft, Garry's Mod, Unturned, FiveM) ; les VPS et les bots Discord restent livrés à la main.
+Le site s'inspire du type de catalogue de [Nexus Games](https://nexus-games.com/) : offres de serveurs de jeux, caractéristiques et contact, avec une identité propre au projet. Le paiement est simulé. Un achat de serveur de jeu crée en revanche un vrai serveur Docker (Minecraft, Garry's Mod, Unturned, FiveM) ; les offres **VPS et bots Discord sont encore en développement** (livraison manuelle, vérification des factures à faire).
 
 La segmentation complète et un chantier de sauvegarde/restauration de toute l'infrastructure restent exclus. Le retour à une version applicative précédente a en revanche été démontré en AP 2 (test T10).
 

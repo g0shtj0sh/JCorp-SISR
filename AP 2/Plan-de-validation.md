@@ -25,6 +25,16 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 T12 porte sur le site de démonstration, pas sur les services AD/DNS/DHCP. T10 utilise une modification compatible avec la base et ne prétend pas tester une restauration de données.
 
 
+## Hors recette : offres en développement
+
+Les tests T01 à T15 portent sur le site et les serveurs de jeu. Les offres **VPS et bots Discord** ne sont pas couvertes : elles sont **en développement** : la commande et le paiement simulé fonctionnent, mais aucun serveur n'est créé automatiquement (livraison manuelle, affichée comme telle), et l'affichage de leurs factures dans l'espace client, corrigé le 4 décembre 2026, n'a pas encore été vérifié par une vraie commande.
+
+| Vérification restante | Résultat attendu | Statut |
+| --- | --- | --- |
+| Commander un VPS depuis le site | Commande enregistrée, facture visible dans l'espace client | À faire |
+| Commander un hébergement de bot Discord | Commande enregistrée, facture visible dans l'espace client | À faire |
+| Livraison automatique d'un VPS ou d'un bot | Machine ou conteneur créé sans intervention | Non développé |
+
 ## Test T12 du 4 décembre 2026
 
 **But :** prouver que si le site tombe, l'exploitant est prévenu sans avoir à regarder Grafana.

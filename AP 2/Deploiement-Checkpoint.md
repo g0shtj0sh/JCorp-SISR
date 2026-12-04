@@ -720,7 +720,7 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 - **Corrections du site** (dépôt `checkpoint`) :
   - CGV : la phrase « payable d'avance » contredisait le code, qui ne facture qu'une mensualité à la commande ; le texte décrit maintenant le paiement mensuel réel.
   - « Modifier ma configuration » renvoie à la page du produit **avec les choix déjà faits** (mémoire, options, durée, gamme ou formule), repris par le configurateur. La clé de licence FiveM n'est jamais mise dans l'adresse.
-  - Factures des VPS et bots Discord : elles n'apparaissaient pas dans l'espace client, car une facture n'y était rattachée qu'au serveur de jeu créé. Une colonne `client` est ajoutée à la table `demandes` (créée automatiquement au démarrage), et la liste des factures lit les deux liens. Ces produits restent à livraison manuelle, affichée comme telle.
+  - Factures des VPS et bots Discord : elles n'apparaissaient pas dans l'espace client, car une facture n'y était rattachée qu'au serveur de jeu créé. Une colonne `client` est ajoutée à la table `demandes` (créée automatiquement au démarrage), et la liste des factures lit les deux liens. Ces produits restent à livraison manuelle, affichée comme telle. **Non vérifié** : aucune vraie commande de VPS ou de bot n'a encore été passée pour contrôler l'affichage de la facture ; ces offres restent en développement.
   - Page Statut : la sonde suivie est désormais `https://checkpoint.ad.jcorp/`.
 
 ### Incident — Serveur Minecraft qui plante en boucle après un changement de logiciel
@@ -759,6 +759,7 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 - Un seul environnement, sans préproduction : chaque commit sur `main` part directement en ligne.
 - Le déploiement automatique dépend de l'accès de la VM à GitHub ; s'il est coupé, le site reste sur la dernière version déployée.
 - Paiements simulés : rien n'est débité ; les serveurs de jeu, eux, sont réellement créés (étape 14).
+- Offres VPS et bots Discord **en développement** : la commande et le paiement simulé fonctionnent, mais aucun serveur n'est créé automatiquement (livraison manuelle, affichée comme telle), et l'affichage de leurs factures dans l'espace client, corrigé le 4 décembre 2026, n'a pas encore été vérifié par une vraie commande.
 - Espace client de démonstration, sans authentification : un seul compte fictif, accessible à tout visiteur du réseau de laboratoire.
 
 [Retour AP 2](README.md) · [Dokploy](../Infrastructure/Dokploy/Dokploy.md) · [Plan de validation](Plan-de-validation.md)
