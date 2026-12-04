@@ -134,6 +134,8 @@ J'ai ouvert **Configurer les options**, ajouté **003 Routeur = 10.2.101.1**, pu
 
 Le contrôle valide le bail Windows enregistré sur le serveur et la persistance des options corrigées. Aucun renouvellement forcé ni nouveau relevé réseau côté client n'a été effectué après cette correction ; ces captures ne prouvent donc pas encore la réception des nouvelles options par le poste. Elles seront prises en compte lors du renouvellement du bail.
 
+**Constat du 4 décembre 2026 :** le poste `User1` reçoit maintenant son adresse du DHCP de la passerelle du labo (`10.2.101.1`, suffixe `home.arpa`) et non de `JCORP-DC01`, dont l'étendue n'avait aucun bail en cours. Détails et conséquences dans le [test de panne de DC01](Second-controleur-JCORP-DC02-et-licences.md#7-test-de-panne-de-jcorp-dc01--4-décembre-2026).
+
 ## 6. Stratégies de groupe
 
 J'ai préparé et utilisé le [script de création des GPO](../GPO/JCORP-GPO.ps1) pour les relier aux OU `Postes`, `Serveurs` et `Utilisateurs`. Avant de créer quoi que ce soit, il vérifie le domaine `ad.jcorp`, ces trois OU et les groupes nécessaires. Je peux le relancer sans multiplier les GPO ni les liens.

@@ -38,6 +38,10 @@ $declenc = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 03:00
 Register-ScheduledTask -TaskName 'JCorp - Prolonger licence' -Action $action -Trigger $declenc -User 'SYSTEM' -RunLevel Highest
 ```
 
+Capture du 4 décembre 2026 sur `JCORP-DC02` (`slmgr /dlv`) : édition `ServerStandardEval`, **180 jours** restants, **6** réinitialisations disponibles.
+
+![Licence d'évaluation de JCORP-DC02 : 180 jours et 6 réinitialisations restantes](images/dc02-licence-slmgr.png)
+
 **Calcul de la durée couverte :** 180 jours par rearm × 6 rearm ≈ 3 ans par serveur. Les deux contrôleurs restent sous licence jusqu'à fin 2029 environ, donc bien après mon examen (2027).
 
 ### Pourquoi je n'utilise pas d'activation « à vie »
@@ -74,6 +78,10 @@ Install-ADDSDomainController -DomainName 'ad.jcorp' -InstallDns -Credential $cre
 
 Le serveur redémarre tout seul. Il devient contrôleur, serveur DNS et catalogue global de `ad.jcorp`.
 
+Le Gestionnaire de serveur de `JCORP-DC02` affiche ensuite **3 rôles** : AD DS, DNS, et Services de fichiers et de stockage, tous avec une facilité de gestion au vert. La case rouge « Services : 1 » signale un service automatique arrêté : `edgeupdate`, la mise à jour de Microsoft Edge. Ce service sans rapport avec l'annuaire ne tourne que de temps en temps, c'est normal.
+
+![Gestionnaire de serveur de JCORP-DC02 avec les rôles AD DS, DNS et fichiers](images/dc02-gestionnaire-roles.png)
+
 ### Le piège rencontré : erreurs 1908 et 1825
 
 **Incident :** mes premières promotions avec l'identifiant `AD\Administrateur` ont échoué avec l'erreur **1908** (« Impossible de trouver un contrôleur de domaine pour ce domaine »), suivie de l'erreur **1825**. Pourtant, DC01 répondait bien au ping et au DNS.
@@ -104,6 +112,10 @@ repadmin /showrepl
 dcdiag /test:Replications /test:Advertising
 ```
 
+Capture du 4 décembre 2026 sur `JCORP-DC02` : les deux contrôleurs sont catalogues globaux du même site, et `repadmin /replsummary` compte **0 échec sur 5** dans chaque sens.
+
+![Les deux contrôleurs et le résumé de réplication sans échec](images/dc02-replication.png)
+
 ## 6. DNS de secours pour les postes
 
 Pour que les postes trouvent encore le domaine si DC01 s'arrête, j'ai ajouté DC02 comme second DNS :
@@ -113,9 +125,33 @@ Pour que les postes trouvent encore le domaine si DC01 s'arrête, j'ai ajouté D
 | DHCP, option **006 Serveurs DNS** | `10.2.101.10` | `10.2.101.10, 10.2.101.151` |
 | Carte réseau de DC01, DNS | `10.2.101.10` | `10.2.101.10, 10.2.101.151` |
 
-Les postes reçoivent la nouvelle option au prochain renouvellement de leur bail DHCP.
+**Correction après le test de panne (section 7) :** ce réglage DHCP ne suffit pas. Sur le poste Windows 11 (`User1`), `ipconfig /all` montre que l'adresse `10.2.101.12` vient du **serveur DHCP `10.2.101.1`**, c'est-à-dire de la passerelle du labo de l'école, et non de `JCORP-DC01`. La passerelle distribue un seul DNS, `10.2.101.10`, et le suffixe `home.arpa`. Le DHCP de `JCORP-DC01` est bien actif et autorisé, mais il n'avait **aucun bail** en cours le 4 décembre : la passerelle répond avant lui. Mon option 006 à deux DNS n'atteint donc aucun poste.
 
-## 7. Ce qui reste à faire
+## 7. Test de panne de JCORP-DC01 — 4 décembre 2026
 
-- [ ] Captures d'écran des contrôles (Gestionnaire de serveur avec les rôles, `repadmin /replsummary`, `slmgr /dlv`) : aucune capture n'a été prise le 4 décembre.
-- [ ] Test d'arrêt de DC01 : vérifier qu'un poste ouvre une session avec DC02 seul.
+**Prévu :** éteindre DC01 et vérifier que le poste Windows 11 trouve encore le domaine grâce à DC02.
+
+**Préparation :** le compte de test `jfernandes` avait un mot de passe **expiré**. La stratégie de domaine par défaut impose un changement tous les 42 jours, et les comptes ont été créés le 1er octobre. Pour ne pas changer le mot de passe commun du labo, j'ai seulement remis à zéro la date du mot de passe de ce compte (`pwdLastSet` à 0 puis à -1) : même mot de passe, 42 jours de plus. Le même jour, **42 des 43 comptes actifs** étaient dans ce cas ; seul `Administrateur` ne l'était pas.
+
+**Réalisé :** arrêt propre de DC01 (`Stop-Computer`), puis tests sur le poste `User1`, session de Joshua Fernandes ouverte :
+
+| Test sur le poste, DC01 éteint | Résultat |
+| --- | --- |
+| `ping 10.2.101.10` | hôte injoignable (DC01 bien éteint) |
+| `nltest /dsgetdc:ad.jcorp /force` (chercher un contrôleur) | **échec** : `1355 ERROR_NO_SUCH_DOMAIN` |
+| `Resolve-DnsName ad.jcorp` (DNS du poste) | **échec** : délai dépassé |
+| `Resolve-DnsName ad.jcorp -Server 10.2.101.151` (DC02 interrogé directement) | **réussi** : `10.2.101.10` et `10.2.101.151` |
+
+![Poste User1 avec DC01 éteint : domaine introuvable, mais DC02 répond quand on l'interroge directement](images/panne-dc01-poste-sans-domaine.png)
+
+**Résultat vérifié :** DC02 fonctionne (DNS et annuaire), mais **le poste ne le trouve pas**, car son seul DNS est DC01. Le second contrôleur n'assure donc pas encore la continuité pour les postes. J'ai rallumé DC01 : ses services sont repartis, la réplication avec DC02 est revenue à 0 échec, et le poste a retrouvé `\\JCORP-DC01.ad.jcorp` avec `nltest`.
+
+**Corrections possibles, à choisir :**
+1. une GPO « Serveurs DNS » (`Configuration ordinateur > Modèles d'administration > Réseau > Client DNS`) avec `10.2.101.10 10.2.101.151`, liée aux postes : elle marche quel que soit le serveur DHCP ;
+2. demander à l'enseignant de mettre les deux DNS dans le DHCP de la passerelle du labo, ou de couper ce DHCP sur le VLAN 700 pour que celui de JCorp serve ;
+3. des DNS fixes sur chaque poste (peu adapté à un parc).
+
+## 8. Ce qui reste à faire
+
+- [ ] Choisir et appliquer une correction DNS, puis refaire le test de panne.
+- [ ] Mots de passe expirés des comptes de test : décider (allonger la durée dans la stratégie du domaine pour le labo, ou rafraîchir les comptes avant l'oral).
