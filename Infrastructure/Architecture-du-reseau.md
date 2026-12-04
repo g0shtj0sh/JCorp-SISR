@@ -17,7 +17,7 @@ Dans le [scénario RedOne](https://docs.google.com/document/d/13dC98HuGbrRNXuTOo
 | Contrôleur de domaine | VM 700, `JCORP-DC01`, `10.2.101.10/24` |
 | Poste Windows 11 | VM 701, `User1-JCorp-Windows`, joint au domaine, bail DHCP `10.2.101.12`, lecteur S: Commun fonctionnel |
 | Poste Debian | VM 702, `User2-JCorp-Debian`, `User2-JCorp.ad.jcorp`, IP `10.2.101.11/24` observée, joint au domaine dans l'OU `Postes`, connexion AD validée, pont `vmbr2` et VLAN 700 |
-| Second contrôleur de domaine | VM 703, `DC2-JCorp`, fonctionnel selon la validation de Joshua |
+| Second contrôleur de domaine | VM 703, `JCORP-DC02`, `10.2.101.151`, DNS et catalogue global, réinstallé et promu le 4 décembre 2026 ([procédure](Active%20Directory/Second-controleur-JCORP-DC02-et-licences.md)) |
 | NAS TrueNAS | VM 704, `NAS-JCorp`, TrueNAS CE 25.10.1 joint au domaine, partage Commun et GPO du lecteur S: opérationnels, IP fixe `10.2.101.152/24` renseignée, pont `vmbr2` et VLAN 700 |
 | Serveur de services AP 1 | VM 705, `JCORP-SRV01`, Debian 13, IP fixe `10.2.101.153/24`, pont `vmbr2` et VLAN 700, créée et contrôlée le 12 novembre 2026, non jointe au domaine |
 | Serveur d'hébergement AP 2 | VM 706, `JCORP-APP01`, Debian 13, IP fixe `10.2.101.154/24`, pont `vmbr2` et VLAN 700, créée et contrôlée le 12 novembre 2026, non jointe au domaine |

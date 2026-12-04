@@ -34,7 +34,7 @@ La sortie ci-dessous confirme le nom du serveur et le domaine. J'ai corrigé l'a
 
 Après la correction réseau, les contrôles `dcdiag` des services et du DNS ont réussi.
 
-Le second contrôleur sur la VM Proxmox **703**, nommée `DC2-JCorp`, est fonctionnel selon la validation de Joshua. Aucun nouveau contrôle de réplication n'a été exécuté pendant la vérification DHCP du 29 octobre 2026.
+Le second contrôleur est la VM Proxmox **703**, `JCORP-DC02` (`10.2.101.151`). **Correction du 4 décembre 2026 :** l'ancienne VM `DC2-JCorp`, notée « fonctionnelle » ici, n'avait en réalité jamais été promue (aucun rôle, absente de l'annuaire). Je l'ai réinstallée, promue et testée ; la procédure complète, le piège de la promotion et la gestion des licences d'évaluation sont dans [Second contrôleur JCORP-DC02 et licences](Second-controleur-JCORP-DC02-et-licences.md).
 
 ### Correction des redirecteurs DNS pour Debian — 29 octobre 2026
 
@@ -75,7 +75,7 @@ w32tm /query /status
 
 **Résultat observé :** `JCORP-DC01` détient les cinq rôles FSMO, dont l'émulateur PDC. Après la resynchronisation, la source est `2.fr.pool.ntp.org`, l'identifiant de référence est l'adresse `45.138.55.62` et la strate passe à **2** : le contrôleur se situe désormais un niveau sous une horloge de référence réelle. Le port UDP 123 sortant n'est donc pas bloqué par le réseau de l'établissement.
 
-Les postes du domaine n'ont rien à changer : ils continuent de suivre le contrôleur, qui suit maintenant une source externe. Le second contrôleur `DC2-JCorp`, s'il est remis en service, doit rester en mode hiérarchie de domaine (`NT5DS`) et ne pas recevoir cette configuration.
+Les postes du domaine n'ont rien à changer : ils continuent de suivre le contrôleur, qui suit maintenant une source externe. Le second contrôleur `JCORP-DC02` doit rester en mode hiérarchie de domaine (`NT5DS`) et ne pas recevoir cette configuration.
 
 ## 4. Organiser les unités d'organisation et les groupes
 

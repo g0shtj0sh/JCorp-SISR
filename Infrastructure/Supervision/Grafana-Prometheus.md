@@ -747,7 +747,7 @@ La seule règle existante surveille la disponibilité des machines. Les métriqu
 | active-directory | Compte AD verrouillé | au moins un compte verrouillé | immédiat | avertissement | tentative de force brute possible |
 | active-directory | Nouvel administrateur du domaine | plus d'un membre dans Admins du domaine | immédiat | critique | élévation de privilèges |
 | active-directory | Décalage horaire du DC | écart NTP > 60 s | 5 min | avertissement | dérive avant la limite de 5 min de Kerberos |
-| active-directory | Réplication AD en attente | synchronisations en attente | 30 min | avertissement | réplication bloquée, utile quand DC2 sera remis en service |
+| active-directory | Réplication AD en attente | synchronisations en attente | 30 min | avertissement | réplication bloquée entre DC01 et `JCORP-DC02` (second contrôleur en service depuis le 4 décembre 2026) |
 | active-directory | Métriques AD figées | script AD silencieux depuis 15 min | immédiat | avertissement | tableau affichant des chiffres périmés |
 | dhcp-dns | Étendue DHCP presque pleine | occupation > 80 % | 5 min | avertissement | nouveaux postes bientôt sans adresse |
 | dhcp-dns | Échecs de résolution DNS | > 1 échec récursif/s | 10 min | avertissement | résolution Internet cassée |
