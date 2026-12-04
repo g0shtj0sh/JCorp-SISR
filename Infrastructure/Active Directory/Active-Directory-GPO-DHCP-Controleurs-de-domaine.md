@@ -134,7 +134,7 @@ J'ai ouvert **Configurer les options**, ajouté **003 Routeur = 10.2.101.1**, pu
 
 Le contrôle valide le bail Windows enregistré sur le serveur et la persistance des options corrigées. Aucun renouvellement forcé ni nouveau relevé réseau côté client n'a été effectué après cette correction ; ces captures ne prouvent donc pas encore la réception des nouvelles options par le poste. Elles seront prises en compte lors du renouvellement du bail.
 
-**Constat du 4 décembre 2026 :** le poste `User1` reçoit maintenant son adresse du DHCP de la passerelle du labo (`10.2.101.1`, suffixe `home.arpa`) et non de `JCORP-DC01`, dont l'étendue n'avait aucun bail en cours. Détails et conséquences dans le [test de panne de DC01](Second-controleur-JCORP-DC02-et-licences.md#7-test-de-panne-de-jcorp-dc01--4-décembre-2026).
+**Constat du 4 décembre 2026 :** le poste `User1` reçoit maintenant son adresse du DHCP de la passerelle du labo (`10.2.101.1`, suffixe `home.arpa`) et non de `JCORP-DC01`, dont l'étendue n'avait aucun bail en cours. Détails et conséquences dans le [test de panne de DC01](Second-controleur-JCORP-DC02-et-licences.md#7-test-de-panne-de-jcorp-dc01--4-décembre-2026). Correction : la GPO `JCORP-Postes-DNS` donne les deux DNS aux postes, quel que soit le serveur DHCP ([section 8](Second-controleur-JCORP-DC02-et-licences.md#8-correction-appliquée--gpo-jcorp-postes-dns--4-décembre-2026)).
 
 ## 6. Stratégies de groupe
 
@@ -165,6 +165,8 @@ Dans la console **Gestion de stratégie de groupe**, je vois les neuf GPO `JCORP
 La configuration **Windows LAPS** est facultative : `-ConfigureLaps` crée sa GPO uniquement si le schéma Windows LAPS existe déjà. Je dois d'abord préparer les droits d'écriture des ordinateurs et les droits de lecture des mots de passe pour les administrateurs habilités. Le script ne modifie pas le schéma AD.
 
 J'ai ensuite ajouté une dixième GPO JCorp, **JCORP-Utilisateurs-LecteursReseau**, liée à l'OU **Utilisateurs**. Elle mappe **S:** vers `\\JCORP-NAS01.ad.jcorp\Commun` avec l'action **Mettre à jour** et **Reconnecter**. Après fermeture et réouverture de la session de Joshua Fernandes, le lecteur apparaît et son ouverture fonctionne. Les paramètres et captures sont dans la [documentation TrueNAS](../TrueNAS/TrueNAS.md#déployer-le-lecteur-par-gpo). Les GPO limitant les réglages Windows, bloquant les macros Office venant d'Internet ou limitant de manière générale les logiciels ne font pas partie de ce script.
+
+Le 4 décembre 2026, j'ai ajouté une onzième GPO, **JCORP-Postes-DNS**, liée à l'OU **Postes** : un script de démarrage donne aux postes les deux DNS `10.2.101.10` et `10.2.101.151`, pour qu'ils trouvent encore le domaine si DC01 est arrêté ([détails et test de panne](Second-controleur-JCORP-DC02-et-licences.md#8-correction-appliquée--gpo-jcorp-postes-dns--4-décembre-2026)). Ce jour-là, j'ai aussi constaté que le poste Windows `USER1` était resté dans le conteneur `Computers` : je l'ai rangé dans `OU=Postes`.
 
 Les GPO de postes nécessitent la jonction à `ad.jcorp` et le placement dans `OU=Postes`. Les commandes `gpupdate /force` et `gpresult /r` restent des moyens de diagnostic si nécessaire ; elles n'ont pas été réexécutées pendant ce contrôle DHCP. Les stratégies de mots de passe du domaine se configurent au niveau du domaine, et non dans l'OU `Utilisateurs`.
 

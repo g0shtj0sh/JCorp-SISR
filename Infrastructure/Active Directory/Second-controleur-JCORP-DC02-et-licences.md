@@ -146,12 +146,60 @@ Pour que les postes trouvent encore le domaine si DC01 s'arrête, j'ai ajouté D
 
 **Résultat vérifié :** DC02 fonctionne (DNS et annuaire), mais **le poste ne le trouve pas**, car son seul DNS est DC01. Le second contrôleur n'assure donc pas encore la continuité pour les postes. J'ai rallumé DC01 : ses services sont repartis, la réplication avec DC02 est revenue à 0 échec, et le poste a retrouvé `\\JCORP-DC01.ad.jcorp` avec `nltest`.
 
-**Corrections possibles, à choisir :**
-1. une GPO « Serveurs DNS » (`Configuration ordinateur > Modèles d'administration > Réseau > Client DNS`) avec `10.2.101.10 10.2.101.151`, liée aux postes : elle marche quel que soit le serveur DHCP ;
+**Corrections possibles :**
+1. une GPO qui donne les deux DNS aux postes : elle marche quel que soit le serveur DHCP ;
 2. demander à l'enseignant de mettre les deux DNS dans le DHCP de la passerelle du labo, ou de couper ce DHCP sur le VLAN 700 pour que celui de JCorp serve ;
 3. des DNS fixes sur chaque poste (peu adapté à un parc).
 
-## 8. Ce qui reste à faire
+J'ai choisi la **GPO** (section 8) : elle reste dans mon périmètre, ne dépend pas de l'école et s'applique à tout nouveau poste rangé dans l'OU `Postes`.
 
-- [ ] Choisir et appliquer une correction DNS, puis refaire le test de panne.
-- [ ] Mots de passe expirés des comptes de test : décider (allonger la durée dans la stratégie du domaine pour le labo, ou rafraîchir les comptes avant l'oral).
+## 8. Correction appliquée : GPO `JCORP-Postes-DNS` — 4 décembre 2026
+
+### Ce que j'ai découvert en préparant la GPO
+
+`Get-ADComputer USER1` montrait le poste dans le conteneur par défaut `CN=Computers`, **pas dans l'OU `Postes`**. Aucune GPO de postes ne s'appliquait donc à lui. Je l'ai déplacé dans `OU=Postes,DC=ad,DC=jcorp`. Conséquence voulue : il reçoit maintenant aussi les GPO de postes déjà prévues (verrouillage, pare-feu, mises à jour), comme le poste Debian.
+
+### 1er essai : le réglage « Serveurs DNS » de la GPO — échec
+
+**Prévu :** `Configuration ordinateur > Modèles d'administration > Réseau > Client DNS > Serveurs DNS` = `10.2.101.10 10.2.101.151`, GPO liée à l'OU `Postes`.
+
+**Constaté :** après `gpupdate /force` puis un redémarrage, la valeur est bien arrivée sur le poste (registre `HKLM\Software\Policies\Microsoft\Windows NT\DNSClient`, valeur `NameServer` = `10.2.101.10 10.2.101.151`), mais **Windows 11 ne s'en sert pas** : `ipconfig /all` montre toujours un seul DNS, et avec DC01 éteint le poste échoue encore (`1355`, délai DNS dépassé). J'ai donc retiré ce réglage de la GPO.
+
+### 2e méthode : un script de démarrage dans la même GPO — réussi
+
+La GPO `JCORP-Postes-DNS` lance au démarrage de chaque poste le script [`JCORP-DNS.ps1`](JCORP-DC02/JCORP-DNS.ps1), exécuté en compte système. Il écrit les deux DNS directement sur les cartes réseau actives :
+
+```powershell
+Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses 10.2.101.10,10.2.101.151
+```
+
+L'adresse IP reste donnée par DHCP ; seuls les DNS sont fixés. Le réglage reste en place même si, un jour, le poste démarre alors que DC01 est éteint et ne peut pas relire la GPO. Une trace est écrite dans `C:\Windows\Temp\JCORP-DNS.log`.
+
+Pour refaire la GPO, j'ai réécrit les étapes dans [`Creer-GPO-Postes-DNS.ps1`](JCORP-DC02/Creer-GPO-Postes-DNS.ps1) (création et lien, script dans SYSVOL, déclaration `scripts.ini`, extension « Scripts », numéro de version). Il reprend les commandes que j'ai passées le 4 décembre, mais je ne l'ai **pas relancé tel quel**.
+
+**Vérifié :** DC01 allumé, je redémarre le poste : `Get-DnsClientServerAddress` et `ipconfig /all` montrent **`10.2.101.10, 10.2.101.151`**.
+
+![Poste User1 : les deux DNS du domaine reçus par la GPO](images/gpo-dns-poste-deux-dns.png)
+
+### Nouveau test de panne de DC01
+
+**Réalisé :** arrêt propre de DC01 (`Stop-Computer`), puis tests sur le poste `User1`, session de Joshua Fernandes ouverte :
+
+| Test sur le poste, DC01 éteint | Avant la GPO | Après la GPO |
+| --- | --- | --- |
+| `Test-Connection 10.2.101.10` | injoignable | injoignable (`False`) : DC01 bien éteint |
+| `nltest /dsgetdc:ad.jcorp /force` | échec `1355` | **réussi** : `\\JCORP-DC02.ad.jcorp`, `10.2.101.151` |
+| `Resolve-DnsName ad.jcorp` | délai dépassé | **réussi** : `10.2.101.151, 10.2.101.10` |
+
+![Poste User1 avec DC01 éteint : le domaine est trouvé grâce à JCORP-DC02](images/panne-dc01-poste-bascule-dc02.png)
+
+**Résultat vérifié :** avec DC01 éteint, le poste trouve le domaine par DC02. Le second contrôleur assure maintenant la continuité de l'annuaire et du DNS pour les postes. J'ai rallumé DC01 : NTDS, DNS, DHCP et Netlogon sont repartis, et `repadmin /replsummary` compte **0 échec** dans les deux sens. L'erreur `110` affichée en bas de ce résumé vient de mon accès à distance (WinRM ne transmet pas mes identifiants d'un contrôleur à l'autre) : interrogé en local, chaque contrôleur répond sans échec.
+
+**Non testé :** l'ouverture d'une **nouvelle** session et le lecteur `S:` pendant la panne. Le serveur de fichiers `JCORP-NAS01` utilise peut-être DC01 seul pour son DNS et l'authentification : à vérifier si je veux couvrir ce cas.
+
+## 9. Ce qui reste à faire
+
+- [x] Correction DNS des postes appliquée (GPO `JCORP-Postes-DNS`) et test de panne refait avec succès.
+- [ ] Facultatif : vérifier le lecteur `S:` et une nouvelle connexion pendant une panne de DC01.
+
+**Choix assumé :** les mots de passe des comptes de test expirent au bout de 42 jours (stratégie par défaut du domaine). Je laisse ce fonctionnement normal : un utilisateur dont le mot de passe a expiré doit le changer à la connexion.
