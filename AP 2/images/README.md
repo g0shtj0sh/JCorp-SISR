@@ -51,6 +51,8 @@ Ce dossier accompagne la [procédure de déploiement de Checkpoint](../Deploieme
 | `65-t12-discord-resolue.png` | T12 : message de résolution reçu après la relance du site | **Produite** |
 | `66-t14-client-minecraft.png` | T14 : mon client Minecraft connecté au serveur, joueur visible dans la console du panel | **Produite** |
 | `67-t03-site-https-poste701.png` | T03 : `https://checkpoint.ad.jcorp` dans Edge sur le poste 701, cadenas sans avertissement | **Produite** |
+| `68-t03-poste702-avant.png` | T03 : Firefox sur le poste Debian 702 avant correction, « Non sécurisé » | **Produite** |
+| `69-t03-poste702-apres.png` | T03 : Firefox sur le poste 702 après correction, « Connexion sécurisée, vérifiée par JCorp » | **Produite** |
 
 ## Règles retenues
 

@@ -107,13 +107,47 @@ Les serveurs Linux, eux, l'approuvent par `update-ca-certificates` (fichier `/us
 
 ![HTTPS sur le poste 701](../../AP%202/images/67-t03-site-https-poste701.png)
 
+### Poste Debian 702 : « Non sécurisé » puis corrigé (5 décembre 2026)
+
+**Prévu :** le poste Debian n'est pas concerné par les GPO ; il faut lui faire approuver l'autorité à la main, à deux endroits :
+- le **magasin du système** (utilisé par `curl`, `apt`, `openssl`…) ;
+- le **magasin de Firefox**, qui ne lit pas celui du système et garde sa propre liste d'autorités.
+
+**Constaté avant :** dans Firefox ESR 153, `https://checkpoint.ad.jcorp` affiche « Non sécurisé » et la page « Faites preuve de prudence » ; `openssl s_client` renvoie `Verify return code: 20 (unable to get local issuer certificate)` : le poste ne connaît pas « JCorp Root CA ».
+
+![Avant : avertissement de Firefox sur le poste 702](../../AP%202/images/68-t03-poste702-avant.png)
+
+**Correction** (en root sur le poste, script [`poste-debian-racine.sh`](scripts/poste-debian-racine.sh)) :
+
+```bash
+# 1. Système : tout .crt de ce dossier est ajouté au magasin par update-ca-certificates
+install -m 644 jcorp-ca.crt /usr/local/share/ca-certificates/jcorp-ca.crt
+update-ca-certificates            # ajoute la racine et crée /etc/ssl/certs/jcorp-ca.pem
+
+# 2. Firefox : une « règle d'entreprise » (policies.json) lui fait installer la racine
+#    pour TOUS les comptes du poste, locaux comme AD, à chaque démarrage de Firefox
+mkdir -p /etc/firefox/policies
+cat > /etc/firefox/policies/policies.json <<'J'
+{ "policies": { "Certificates": { "Install": ["/usr/local/share/ca-certificates/jcorp-ca.crt"] } } }
+J
+```
+
+C'est l'équivalent, côté Linux, de la GPO `JCORP-Racine-CA` des postes Windows : un réglage posé par l'administrateur, que l'utilisateur ne peut pas retirer.
+
+**Vérifié :**
+- `openssl x509 -in /etc/ssl/certs/jcorp-ca.pem -noout -fingerprint -sha1` donne l'empreinte `10:E6:27:F5:…:71:94`, la même que sur les postes Windows ;
+- `openssl s_client -connect checkpoint.ad.jcorp:443 … -verify_return_error` renvoie `Verify return code: 0 (ok)` ;
+- après avoir fermé et rouvert Firefox, le site s'ouvre sans avertissement. Le panneau du cadenas indique « Votre connexion à ce site est sécurisée », « Vérifiée par : JCorp », et précise que cet émetteur a été ajouté par un administrateur.
+
+![Après : connexion sécurisée, vérifiée par JCorp, sur le poste 702](../../AP%202/images/69-t03-poste702-apres.png)
+
 ## Surveillance de l'expiration
 
 La sonde du site passe en HTTPS, et une règle Grafana « Certificat du site bientôt expiré » prévient sur Discord **30 jours avant l'expiration** (mesure `probe_ssl_earliest_cert_expiry`, 825 jours restants le 4/12). Pour renouveler : `jcorp-ca.sh cert app01 …`, puis recopier `app01.crt`/`app01.key` dans le dossier de Traefik, qui les recharge seul.
 
 ## Limites
 
-- **Non fait sur le poste Debian (702)** : il n'approuve pas l'autorité ; il faudrait y déposer le certificat (`update-ca-certificates`, et le magasin de Firefox). Le poste Windows 11 (701) est vérifié (voir plus haut).
+- Le poste Debian n'est pas géré par GPO : chaque nouveau poste Linux doit recevoir le script [`poste-debian-racine.sh`](scripts/poste-debian-racine.sh) à la main (ou par un outil de déploiement, non mis en place ici).
 - Un PC **hors domaine** (le mien chez moi) affiche l'avertissement, sauf si j'importe `jcorp-ca.crt` à la main : *Installer le certificat > Ordinateur local > Autorités de certification racines de confiance*, puis fermer complètement le navigateur.
 - Pas de liste de révocation (CRL) : si une clé de serveur fuyait, je ne pourrais pas annuler son certificat ; je referais l'autorité.
 - Le HTTPS s'arrête à Traefik/Apache : entre eux et l'application (même machine ou réseau Docker interne), le trafic reste en HTTP, ce qui est l'usage courant.

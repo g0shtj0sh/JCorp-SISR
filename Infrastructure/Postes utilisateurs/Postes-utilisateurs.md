@@ -145,6 +145,10 @@ Le contrôle réalisé dans le bureau ouvert confirme `whoami = jfernandes@ad.jc
 
 ![Session graphique Debian de Joshua active, identité AD et dossier personnel](images/debian-session-joshua-ad.jpg)
 
+### Approuver l'autorité interne JCorp (HTTPS)
+
+Le 5 décembre 2026, j'ai fait approuver l'autorité « JCorp Root CA » par ce poste, dans le magasin du système et dans Firefox, pour que `https://checkpoint.ad.jcorp` s'ouvre sans avertissement. Procédure, captures avant/après et vérifications : [HTTPS interne, poste Debian 702](../HTTPS/HTTPS-interne.md#poste-debian-702--non-sécurisé-puis-corrigé-5-décembre-2026).
+
 ## 2. Poste Windows 11
 
 J'ai créé la VM **701**, nommée **`User1-JCorp-Windows`** dans Proxmox. L'installation de Windows 11 est terminée. J'ajouterai ses caractéristiques et les captures de configuration au fil de sa mise en place.

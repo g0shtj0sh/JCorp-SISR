@@ -715,7 +715,7 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 
 ## Étape 17 — HTTPS, alerte du site et corrections (4 décembre 2026)
 
-- **HTTPS :** `https://checkpoint.ad.jcorp` et `https://dokploy.ad.jcorp`, certificat signé par l'autorité interne « JCorp Root CA » et porté par Traefik ; `http://` redirige vers `https://`. Les postes du domaine approuvent l'autorité grâce à la GPO `JCORP-Racine-CA` (cadenas vérifié sur le poste 701). Procédure complète : [HTTPS interne](../Infrastructure/HTTPS/HTTPS-interne.md).
+- **HTTPS :** `https://checkpoint.ad.jcorp` et `https://dokploy.ad.jcorp`, certificat signé par l'autorité interne « JCorp Root CA » et porté par Traefik ; `http://` redirige vers `https://`. Les postes du domaine approuvent l'autorité grâce à la GPO `JCORP-Racine-CA` (cadenas vérifié sur le poste 701) ; le poste Debian 702 l'approuve grâce au script `poste-debian-racine.sh` (système + Firefox, vérifié le 5 décembre). Procédure complète : [HTTPS interne](../Infrastructure/HTTPS/HTTPS-interne.md).
 - **Alerte :** règle Grafana « Site Checkpoint injoignable » envoyée sur Discord, testée (T12 du [plan de validation](Plan-de-validation.md#test-t12-du-4-décembre-2026)).
 - **Corrections du site** (dépôt `checkpoint`) :
   - CGV : la phrase « payable d'avance » contredisait le code, qui ne facture qu'une mensualité à la commande ; le texte décrit maintenant le paiement mensuel réel.
