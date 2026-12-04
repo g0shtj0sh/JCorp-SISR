@@ -713,6 +713,16 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 - FiveM : console RCON et connexion d'un joueur non testées, faute de clé de licence réelle (choix assumé : le parcours sans clé est, lui, testé) ; pas de txAdmin.
 - Les serveurs de test `gm-5208b2`, `ut-7e5a01` et `fm-7e5b01` ont été créés directement en base, sans passer par une commande du site ; eux, `fm-656002` (commandé par le site) et `mc-582d39` ont été supprimés le 3 décembre 2026 pour repartir d'un compte propre.
 
+## Étape 17 — HTTPS, alerte du site et corrections (4 décembre 2026)
+
+- **HTTPS :** `https://checkpoint.ad.jcorp` et `https://dokploy.ad.jcorp`, certificat signé par l'autorité interne « JCorp Root CA » et porté par Traefik ; `http://` redirige vers `https://`. Procédure complète : [HTTPS interne](../Infrastructure/HTTPS/HTTPS-interne.md).
+- **Alerte :** règle Grafana « Site Checkpoint injoignable » envoyée sur Discord, testée (T12 du [plan de validation](Plan-de-validation.md#test-t12-du-4-décembre-2026)).
+- **Corrections du site** (dépôt `checkpoint`) :
+  - CGV : la phrase « payable d'avance » contredisait le code, qui ne facture qu'une mensualité à la commande ; le texte décrit maintenant le paiement mensuel réel.
+  - « Modifier ma configuration » renvoie à la page du produit **avec les choix déjà faits** (mémoire, options, durée, gamme ou formule), repris par le configurateur. La clé de licence FiveM n'est jamais mise dans l'adresse.
+  - Factures des VPS et bots Discord : elles n'apparaissaient pas dans l'espace client, car une facture n'y était rattachée qu'au serveur de jeu créé. Une colonne `client` est ajoutée à la table `demandes` (créée automatiquement au démarrage), et la liste des factures lit les deux liens. Ces produits restent à livraison manuelle, affichée comme telle.
+  - Page Statut : la sonde suivie est désormais `https://checkpoint.ad.jcorp/`.
+
 ## Étapes prévues
 
 - [x] Créer le projet et son environnement. *`Checkpoint`, environnement unique `production`.*
@@ -725,7 +735,7 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 - [x] Déployer automatiquement à chaque commit. *Minuteur systemd sur `JCORP-APP01`, 24 déploiements au 27/11.*
 - [x] Ajouter le paiement simulé et mettre les pages légales en conformité. *Étape 11, le 27 novembre 2026.*
 - [x] Créer l'espace client, le panel de serveur et le support traçable. *Étapes 12 et 13, le 27 novembre 2026.*
-- [ ] Mettre en place le HTTPS avec un certificat adapté au domaine interne.
+- [x] Mettre en place le HTTPS avec un certificat adapté au domaine interne. *Le 4 décembre 2026, autorité interne JCorp Root CA, voir l'étape 17.*
 - [x] Dérouler la recette : commande de test, journaux, retour à une version précédente. *T04 à T10 réussis le 27 novembre 2026, voir le [plan de validation](Plan-de-validation.md#recette-du-27-novembre-2026-t04-à-t10).*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, serveur Minecraft `mc-f6898d` en ligne le 3 décembre 2026 (étape 14).*
 - [x] Ajouter `JCORP-APP01`, le site et les serveurs de jeu à la supervision. *Tableau JCorp, le 3 décembre 2026 (étape 15).*
@@ -733,7 +743,6 @@ La clé n'est jamais renvoyée au navigateur : le site n'envoie au panel qu'un i
 
 ## Limites
 
-- Site en HTTP : rien n'est encore chiffré entre le poste et le serveur.
 - Un seul environnement, sans préproduction : chaque commit sur `main` part directement en ligne.
 - Le déploiement automatique dépend de l'accès de la VM à GitHub ; s'il est coupé, le site reste sur la dernière version déployée.
 - Paiements simulés : rien n'est débité ; les serveurs de jeu, eux, sont réellement créés (étape 14).

@@ -33,11 +33,14 @@ La VM AP 2 fait partie d'une architecture de **deux VM**, créées le 12 novembr
 - [x] Arrêter le nom, les technologies et le périmètre. *Checkpoint, Next.js et PostgreSQL, Dokploy seul, serveur Minecraft de démonstration, le 19 novembre 2026.*
 - [x] Créer le site et son dépôt source. *[g0shtj0sh/checkpoint](https://github.com/g0shtj0sh/checkpoint), Next.js 16.4.6.*
 - [x] Déployer le site et la base avec stockage persistant. *PostgreSQL 18 sans port publié, site relié par `DATABASE_URL`, le 26 novembre 2026.*
-- [ ] Configurer DNS, accès HTTP/HTTPS et certificat adapté. *DNS et HTTP faits (`checkpoint.ad.jcorp`) ; HTTPS à faire.*
+- [x] Configurer DNS, accès HTTP/HTTPS et certificat adapté. *`https://checkpoint.ad.jcorp` avec l'autorité interne JCorp Root CA, le 4 décembre 2026 ([HTTPS interne](../Infrastructure/HTTPS/HTTPS-interne.md)).*
 - [x] Tester le catalogue, les offres et le formulaire. *T04, T05 et T06 réussis le 27 novembre 2026.*
 - [x] Ajouter le paiement simulé, les pages légales, l'espace client et son panel de serveur. *Le 27 novembre 2026.*
 - [x] Créer de vrais serveurs de jeu depuis le site. *Provisionneur Docker, quatre jeux, serveur Minecraft en ligne le 3 décembre 2026.*
+- [x] Alerter sur Discord quand le site tombe. *Test T12 le 4 décembre 2026.*
 - [ ] Se connecter au serveur depuis un client Minecraft.
+
+Pour l'oral : [ce que je dois savoir expliquer](A-savoir-expliquer.md) (Dokploy, provisionneur, questions du jury).
 - [x] Déployer une mise à jour depuis GitHub. *Automatique à chaque commit ; T07 et T08 réussis le 27 novembre 2026.*
 - [x] Consulter les logs et revenir à une version applicative précédente. *T09 et T10 réussis le 27 novembre 2026.*
 - [x] Superviser l'hôte, les conteneurs et la disponibilité HTTP dans Grafana. *VM, site et serveurs de jeu dans le tableau JCorp, le 3 décembre 2026.*

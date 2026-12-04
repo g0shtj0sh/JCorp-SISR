@@ -213,7 +213,25 @@ Le disque de 59 Gio annoncé par le système pour une allocation de 60 Gio corre
 
 **Aucune capture d'écran n'accompagne cette procédure.** L'intégralité du travail a été réalisée en ligne de commande et les preuves sont les sorties des commandes, reproduites dans ce document. Des captures de la console `noVNC` ou de l'interface Proxmox pourront être ajoutées dans [images](images/README.md) ; elles montreraient moins que les sorties elles-mêmes.
 
-**Les deux VM ne sont pas jointes au domaine** et aucune n'a de rôle actif : ce sont des systèmes nus prêts à recevoir leurs services. La jonction au domaine n'est un prérequis ni de GLPI ni de Dokploy, et n'est pas retenue à ce stade.
+**Les deux VM ne sont pas jointes au domaine** : c'est un choix, expliqué dans la section suivante.
+
+## Pourquoi JCORP-SRV01 et JCORP-APP01 ne sont pas jointes au domaine
+
+*Vérifié le 4 décembre 2026 : ni `realmd` ni `sssd` n'est installé, aucun compte d'ordinateur n'existe dans l'AD pour ces deux machines. Elles utilisent pourtant le DNS du domaine (recherche `ad.jcorp`), ce qui leur suffit pour joindre les autres machines par leur nom.*
+
+Les machines jointes au domaine sont celles **où des utilisateurs ouvrent une session** : les postes Windows 11 (701) et Debian (702), le NAS (704) pour les droits du partage Commun. Sur SRV01 et APP01, personne ne se connecte en dehors de moi, l'administrateur : ce sont des serveurs de services (GLPI, Grafana, Dokploy, le site), consultés **par le navigateur**, jamais par une session Linux.
+
+**Comment on s'y connecte (relevé le 4/12) :** SSH **par clé uniquement** (`PasswordAuthentication no`, `PermitRootLogin without-password`), un compte local `administrateur` créé par cloud-init. Aucun mot de passe ne permet d'entrer, pas même le mot de passe commun du labo publié dans le README.
+
+| | Hors domaine (choix actuel) | Joint au domaine (realmd + SSSD) |
+| --- | --- | --- |
+| Si l'AD est compromis ou en panne | les serveurs restent accessibles et isolés : un attaquant maître de l'AD n'y entre pas | l'accès dépend de l'AD ; une panne des deux DC bloque les connexions (sauf cache) |
+| Gestion des accès | à la main, une clé SSH par administrateur, sur chaque serveur | centrale : un groupe AD (ex. `GG_DSI`) donne ou retire l'accès partout |
+| Départ d'un administrateur | retirer sa clé sur chaque serveur, sans rien oublier | désactiver son compte AD suffit |
+| Traçabilité | journaux locaux, compte partagé `administrateur` | chaque connexion porte le nom de la personne |
+| Mise en place | rien à faire | environ 15 minutes par serveur, plus l'heure à synchroniser sur le DC (Kerberos refuse au-delà de 5 min d'écart) |
+
+**Ce que je réponds au jury :** avec un seul administrateur et deux serveurs, la clé SSH est plus simple et plus sûre qu'un mot de passe, et garde ces serveurs indépendants de l'AD. **En production, avec une équipe, je les joindrais au domaine** dans une OU `Serveurs`, en limitant l'accès SSH au groupe `GG_DSI` (`realm permit -g GG_DSI`) et en gardant un compte local de secours avec clé. Ça me permettrait aussi de brancher la connexion de GLPI et de Grafana sur l'AD (LDAP) pour que chaque utilisateur se connecte avec son compte du domaine.
 
 ## Suite
 

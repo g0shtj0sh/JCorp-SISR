@@ -814,6 +814,21 @@ sudo python3 -c "import sqlite3; c=sqlite3.connect('file:/var/lib/grafana/grafan
 
 **Leçon :** un identifiant technique se copie depuis sa source, jamais depuis une capture.
 
+## Étape 19 — Alertes du site Checkpoint et passage de la sonde en HTTPS (AP 2)
+
+Le 4 décembre 2026, j'ajoute au fichier de provisioning un groupe `checkpoint` de deux règles, envoyées sur `Discord JCorp` :
+
+| Règle | Requête | Déclenchement |
+| --- | --- | --- |
+| Site Checkpoint injoignable | `probe_success{job="checkpoint-site"}` | vaut 0 pendant 1 minute ; aussi sans donnée (sonde en panne) |
+| Certificat du site bientôt expiré | `(probe_ssl_earliest_cert_expiry{job="checkpoint-site"} - time()) / 86400` | moins de 30 jours avant l'expiration |
+
+La cible de la sonde passe de `http://` à `https://checkpoint.ad.jcorp/` dans `/etc/prometheus/prometheus.yml`, après la mise en place du [HTTPS interne](../HTTPS/HTTPS-interne.md) ; SRV01 approuve l'autorité JCorp (`update-ca-certificates`), donc la sonde vérifie vraiment le certificat. `root_url` de Grafana vaut désormais `https://grafana.ad.jcorp/`, les liens des messages Discord y mènent.
+
+Mise en place : copie du fichier dans `/etc/grafana/provisioning/alerting/`, puis `systemctl restart grafana-server` ; le journal affiche `finished to provision alerting` sans erreur.
+
+**Résultat observé :** test T12 du [plan de validation](../../AP%202/Plan-de-validation.md#test-t12-du-4-décembre-2026) : site arrêté à 18:50:00, alerte envoyée à 18:51:39, résolution envoyée à 18:52:39 après la relance.
+
 ## Étapes prévues
 
 - [x] Préparer la VM et vérifier l'accès et la place disponible. *Accès par clé rétabli, 2,9 Gi de RAM et 36 G de disque disponibles.*

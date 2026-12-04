@@ -2,11 +2,11 @@
 
 Je documente l'infrastructure JCorp réalisée sur Proxmox et son évolution au fil de deux ateliers professionnels. Le [dossier RedOne](https://docs.google.com/document/d/13dC98HuGbrRNXuTOotnaGaNbwyVlJhWZ/edit) sert de référence au contexte d'entreprise ; le périmètre technique retenu reste volontairement simple.
 
-| Partie | Objectif | État au 12 novembre 2026 |
+| Partie | Objectif | État au 4 décembre 2026 |
 | --- | --- | --- |
 | [Infrastructure commune](Infrastructure/README.md) | Réseau, AD, DNS, DHCP, GPO, postes et NAS ; documentation des futurs services | Socle terminé ; les deux VM Linux de services sont créées, contrôlées et la première porte GLPI |
 | [AP 1](AP%201/README.md) | Administrer le parc, gérer le support avec GLPI et superviser avec Grafana/Prometheus | Socle réalisé, **GLPI et supervision terminés** (inventaire, ticket, tableau de bord et alerte testée) |
-| [AP 2](AP%202/README.md) | Déployer avec Dokploy un site de présentation d'offres de serveurs de jeux et sa base | Site Checkpoint en ligne à `http://checkpoint.ad.jcorp`, déployé automatiquement par Dokploy ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel ; recette T04 à T10, T13 et T15 réussie ; HTTPS et supervision à faire |
+| [AP 2](AP%202/README.md) | Déployer avec Dokploy un site de présentation d'offres de serveurs de jeux et sa base | Site Checkpoint en ligne à `https://checkpoint.ad.jcorp` (autorité interne JCorp), déployé automatiquement par Dokploy ; un achat crée un vrai serveur de jeu Docker, piloté depuis le panel ; supervision et alerte Discord du site testées ; 14 tests sur 15 réalisés, reste T14 (client Minecraft) |
 
 ## Accès pour la démonstration
 

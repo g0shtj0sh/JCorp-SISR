@@ -1,0 +1,46 @@
+# jcorp-https.yml - HTTPS interne de JCORP-APP01 (fichier ajouté à la main, Dokploy ne le modifie pas).
+# Certificat signé par l'autorité « JCorp Root CA » (sur JCORP-SRV01), diffusé aux postes par l'Active Directory.
+tls:
+  certificates:
+    - certFile: /etc/dokploy/traefik/dynamic/certificates/jcorp/app01.crt
+      keyFile: /etc/dokploy/traefik/dynamic/certificates/jcorp/app01.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/dokploy/traefik/dynamic/certificates/jcorp/app01.crt
+        keyFile: /etc/dokploy/traefik/dynamic/certificates/jcorp/app01.key
+
+http:
+  routers:
+    # Le site Checkpoint en HTTPS
+    checkpoint-https:
+      rule: Host(`checkpoint.ad.jcorp`)
+      entryPoints: [websecure]
+      service: checkpoint-site
+      tls:
+        options: default        # certificat local : pas de demande à Let's Encrypt
+    # http://checkpoint.ad.jcorp renvoie vers https:// (priorité plus forte que la route de Dokploy)
+    checkpoint-vers-https:
+      rule: Host(`checkpoint.ad.jcorp`)
+      entryPoints: [web]
+      priority: 1000
+      middlewares: [redirect-to-https]
+      service: checkpoint-site
+    # L'interface de Dokploy en HTTPS
+    dokploy-https:
+      rule: Host(`dokploy.ad.jcorp`)
+      entryPoints: [websecure]
+      service: dokploy-service-app
+      tls:
+        options: default
+    dokploy-vers-https:
+      rule: Host(`dokploy.ad.jcorp`)
+      entryPoints: [web]
+      middlewares: [redirect-to-https]
+      service: dokploy-service-app
+  services:
+    checkpoint-site:
+      loadBalancer:
+        servers:
+          - url: http://checkpoint-checkpointsite-g57dks:3000
+        passHostHeader: true

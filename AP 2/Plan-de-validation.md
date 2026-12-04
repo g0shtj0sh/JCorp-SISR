@@ -1,6 +1,6 @@
 # AP 2 — Plan de validation et preuves
 
-**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11 et T13 réussis le 3 décembre 2026 ; T03, T12, T14 et T15 restent à faire.**
+**T01 et T02 réussis le 26 novembre 2026 ; T04 à T10 réussis le 27 novembre 2026 (détail ci-dessous) ; T11, T13 et T15 réussis le 3 décembre 2026 ; T03 et T12 réalisés le 4 décembre 2026 ; T14 reste à faire.**
 
 Avant la recette, consigner les versions Linux, Docker, Dokploy, application et base, le commit testé, l'URL, la date et l'opérateur.
 
@@ -8,7 +8,7 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | --- | --- | --- | --- |
 | T01 | Déployer depuis le dépôt source | Déploiement réussi, services sains | **Réussi le 26/11/2026** : commit `4882a99`, après l'incident Node 18 ([procédure](Deploiement-Checkpoint.md#étape-6--application-dans-dokploy)) |
 | T02 | Ouvrir le site depuis le client | Nom DNS résolu et page accessible | **Réussi le 26/11/2026** : `http://checkpoint.ad.jcorp` depuis la VM 701 |
-| T03 | Vérifier HTTPS | Certificat valide et approuvé dans le contexte retenu | À faire |
+| T03 | Vérifier HTTPS | Certificat valide et approuvé dans le contexte retenu | **Réussi le 04/12/2026** sur les serveurs et les deux DC : autorité interne « JCorp Root CA » publiée dans l'AD, `https://checkpoint.ad.jcorp` (et dokploy, glpi, grafana) accepté sans erreur par `Invoke-WebRequest` sur DC01 et DC02, `http://` redirigé ; capture du cadenas sur le poste 701 à faire ([procédure](../Infrastructure/HTTPS/HTTPS-interne.md)) |
 | T04 | Consulter le catalogue et une offre | Contenu issu de la base, données cohérentes | **Réussi le 27/11/2026** : 19 jeux, 2 VPS, 1 bot en base ; prix identiques sur le site |
 | T05 | Envoyer une demande simulée valide | Confirmation et enregistrement en base | **Réussi le 27/11/2026** : référence `CP-B0E995A7`, ligne présente en base |
 | T06 | Envoyer un formulaire incomplet | Erreurs compréhensibles, absence d'enregistrement invalide | **Réussi le 27/11/2026** : deux erreurs sous leurs champs, aucune ligne ajoutée |
@@ -17,12 +17,37 @@ Avant la recette, consigner les versions Linux, Docker, Dokploy, application et 
 | T09 | Consulter les journaux | Requête ou démarrage identifiable, aucun secret visible | **Réussi le 27/11/2026** : démarrage de la 1.1.0 lisible, 0 ligne sensible sur 48 h |
 | T10 | Rétablir la version précédente | Ancien rendu retrouvé, site et base toujours fonctionnels | **Réussi le 27/11/2026** : `git revert`, version 1.0.0 en ligne, données intactes |
 | T11 | Consulter Grafana | Mesures hôte/conteneurs et contrôle HTTP présents | **Réussi le 03/12/2026** : VM `JCORP-APP01`, contrôle HTTP du site et une section par serveur de jeu dans le tableau JCorp ; conteneurs de Dokploy non suivis un par un |
-| T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | À faire |
+| T12 | Simuler l'arrêt du site | Alerte après la durée configurée puis résolution après relance | **Réalisé le 04/12/2026** ([détail](#test-t12-du-4-décembre-2026)) : site arrêté à 18:50:00, alerte envoyée par Grafana à 18:51:39, site relancé à 18:52:27, résolution envoyée à 18:52:39 ; réception des deux messages sur Discord à confirmer par une capture |
 | T13 | Déployer le serveur Minecraft dans Dokploy | Conteneur sain, port 25565 joignable | **Réussi le 03/12/2026**, par le provisionneur plutôt que Dokploy : conteneur `cp-mc-f6898d` sain, port 25565 joignable depuis le poste ; rejoué de bout en bout le même jour avec `mc-582d39` (en ligne en 64 s, protocole Minecraft vérifié) |
 | T14 | Se connecter au serveur depuis un client Minecraft | Connexion réussie au monde de démonstration | À faire : port joignable et console fonctionnelle, connexion d'un vrai client Minecraft à effectuer |
 | T15 | Observer la mémoire de la VM avec le jeu actif | Marge suffisante ou passage à 6 Go justifié par les mesures | **Fait le 03/12/2026** : 2,5 Gio libres seulement avant tout serveur, VM passée à 10 Gio ; un serveur Minecraft utilise 1,9 Gio |
 
 T12 porte sur le site de démonstration, pas sur les services AD/DNS/DHCP. T10 utilise une modification compatible avec la base et ne prétend pas tester une restauration de données.
+
+
+## Test T12 du 4 décembre 2026
+
+**But :** prouver que si le site tombe, l'exploitant est prévenu sans avoir à regarder Grafana.
+
+**Règle ajoutée** dans [`jcorp-alertes.yaml`](../Infrastructure/Supervision/alerting/jcorp-alertes.yaml) (groupe `checkpoint`) : « Site Checkpoint injoignable », déclenchée quand `probe_success{job="checkpoint-site"}` vaut 0 pendant 1 minute (la sonde HTTP du Blackbox Exporter ne reçoit plus de réponse correcte). Elle part sur le point de contact `Discord JCorp`, comme les alertes de l'AP 1. Sans donnée (sonde elle-même en panne), elle se déclenche aussi.
+
+**Déroulé :**
+
+```bash
+# sur JCORP-APP01 : 0 copie du site = site arrêté, comme une panne
+docker service scale checkpoint-checkpointsite-g57dks=0
+# ... attente de l'alerte ...
+docker service scale checkpoint-checkpointsite-g57dks=1
+```
+
+| Heure | Événement | Preuve |
+| --- | --- | --- |
+| 18:50:00 | site arrêté ; Traefik répond 502 | sortie de `curl` |
+| 18:51:39 | alerte envoyée (1 min d'attente + cycle d'évaluation d'1 min) | journal Grafana : `rule_uid=jcorp-site-checkpoint … Sending alerts` |
+| 18:52:27 | site relancé ; 200 huit secondes plus tard | sortie de `curl` |
+| 18:52:39 | résolution envoyée | même ligne de journal, 2e envoi |
+
+Aucune erreur d'envoi vers Discord dans le journal de Grafana. **Reste à faire :** capture des messages `[FIRING]` et `[RESOLVED]` dans le salon Discord, que je n'ai pas encore relevée.
 
 ## Recette du 27 novembre 2026 (T04 à T10)
 

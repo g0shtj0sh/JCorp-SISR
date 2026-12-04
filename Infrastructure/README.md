@@ -12,6 +12,7 @@ Je regroupe ici les configurations techniques de mon projet JCorp, communes aux 
 | [TrueNAS](TrueNAS/TrueNAS.md) | VM 704, stockage, jonction AD, partage Commun et lecteur S: par GPO | Opérationnel |
 | [Postes utilisateurs](Postes%20utilisateurs/Postes-utilisateurs.md) | Windows 11 et Debian joints au domaine, connexions AD validées | Opérationnels |
 | [Architecture du réseau](Architecture-du-reseau.md) | Plages IP, VLAN, pont Proxmox et machines virtuelles | En cours |
+| [HTTPS interne](HTTPS/HTTPS-interne.md) | Autorité JCorp Root CA, certificats de APP01 et SRV01, confiance par l'AD | **Réalisé le 4 décembre 2026** |
 | [Active Directory, GPO, DHCP et contrôleurs de domaine](Active%20Directory/Active-Directory-GPO-DHCP-Controleurs-de-domaine.md) | Domaine, DNS, OU, comptes, DHCP, GPO et second contrôleur | Opérationnel |
 
 ## Périmètre et avancement retenus
