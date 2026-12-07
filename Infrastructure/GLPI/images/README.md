@@ -22,16 +22,20 @@ Les captures redeviennent nécessaires **à partir de l'interface web**, qui ne 
 | `08-ticket-vue-administrateur.png` | Le même ticket depuis le compte super-administrateur | **Produite** |
 | `09-ticket-resolu-historique.png` | Suivis du technicien avant correction, dates de résolution et de clôture | **Produite** |
 | `10-ticket-solution-cloture.png` | Solution enregistrée et ticket clos après correction | **Produite** |
-| `11-tableau-de-bord-valeurs-demo.png` | Tableau de bord affichant des chiffres sans rapport avec la base | **Produite** |
+| `11-tableau-de-bord-tickets-reel.png` | Compteurs de tickets avec les vraies valeurs (1 ticket, clos), après coupure du mode démonstration | **Produite** le 7 décembre 2026 |
 | `12-actions-automatiques.png` | Tableau des actions automatiques et de leur dernière exécution | Non produite |
+| `13-ldap-formulaire.png` | Annuaire LDAP Active Directory configuré (compte `svc-glpi`, mot de passe masqué) | **Produite** le 7 décembre 2026 |
+| `14-ldap-test.png` | Test de l'annuaire : 5 étapes réussies, 42 entrées | **Produite** le 7 décembre 2026 |
+| `15-tableau-de-bord-parc.png` | Tableau de bord du parc : 6 ordinateurs | **Produite** le 7 décembre 2026 |
+| `16-ordinateurs-inventories.png` | Liste des 6 ordinateurs inventoriés | **Produite** le 7 décembre 2026 |
+| `17-utilisateurs-ad.png` | Utilisateurs : salariés importés de l'AD (47 comptes au total) | **Produite** le 7 décembre 2026 |
+| `18-groupes-services-ad.png` | Les 17 groupes de l'AD | **Produite** le 7 décembre 2026 |
 
-## Deux captures qui illustrent un piège plutôt qu'une réussite
+## Une capture qui illustre un piège plutôt qu'une réussite
 
-La capture `05` prouve que le service de l'agent tourne, **pas** que l'inventaire fonctionne. Au moment où elle a été prise, l'agent n'envoyait rien, faute d'URL de serveur active.
+La capture `05` prouve que le service de l'agent tourne, **pas** que l'inventaire fonctionne. Au moment où elle a été prise, l'agent n'envoyait rien, faute d'URL de serveur active. La procédure précise ce contexte.
 
-La capture `11` montre un tableau de bord annonçant 1 500 tickets alors que la base n'en contient qu'un seul. Elle ne documente pas un état du parc, elle documente le fait que cet affichage ne mesure rien de réel.
-
-Ces deux images servent la démonstration par ce qu'elles trompent, pas par ce qu'elles valident. Une relecture rapide pourrait leur faire dire le contraire : la procédure précise le contexte de chacune.
+L'ancienne capture `11` montrait un tableau de bord de démonstration (1 500 tickets inventés). Je l'ai retirée le 7 décembre 2026 et remplacée par la capture des vraies valeurs : la documentation ne contient plus aucun chiffre inventé.
 
 ## Règles retenues
 

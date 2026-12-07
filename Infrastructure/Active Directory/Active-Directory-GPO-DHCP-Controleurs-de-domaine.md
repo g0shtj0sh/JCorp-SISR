@@ -170,6 +170,8 @@ Le 4 décembre 2026, j'ai ajouté une onzième GPO, **JCORP-Postes-DNS**, liée 
 
 Le même jour, j'ai ajouté une douzième GPO, **JCORP-Racine-CA**, liée à la racine du domaine : elle installe le certificat de l'autorité interne « JCorp Root CA » dans les autorités racines de confiance de toutes les machines du domaine, pour que le site s'ouvre en HTTPS sans avertissement ([détails](../HTTPS/HTTPS-interne.md#poste-701--non-sécurisé-puis-corrigé-4-décembre-2026)).
 
+Le 7 décembre 2026, j'ai ajouté une treizième GPO, **JCORP-Postes-AgentGLPI**, liée à l'OU **Postes** : un script de démarrage installe GLPI Agent 1.21 depuis `\\ad.jcorp\NETLOGON\GLPI\` s'il est absent, pour que chaque poste s'inventorie seul dans GLPI ([détails](../GLPI/GLPI.md#3-inventorier-tout-le-parc)). Le même jour, j'ai créé le compte de service **`svc-glpi`** (lecture seule de l'annuaire) qui relie GLPI à l'AD.
+
 Les GPO de postes nécessitent la jonction à `ad.jcorp` et le placement dans `OU=Postes`. Les commandes `gpupdate /force` et `gpresult /r` restent des moyens de diagnostic si nécessaire ; elles n'ont pas été réexécutées pendant ce contrôle DHCP. Les stratégies de mots de passe du domaine se configurent au niveau du domaine, et non dans l'OU `Utilisateurs`.
 
 Pour afficher la liste réelle des GPO créées sur le domaine depuis Windows PowerShell, j'utilise :

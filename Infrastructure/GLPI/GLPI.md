@@ -2,9 +2,11 @@
 
 **AP 1 — Terminé le 12 novembre 2026 : serveur installé, inventaire fonctionnel et cycle de ticket démontré.** GLPI complète le socle AD et NAS avec la gestion du parc et des demandes d'assistance.
 
+**Complété le 7 décembre 2026 : GLPI affiche uniquement les données réelles de JCorp** : tableau de bord de démonstration coupé, 42 salariés et 17 groupes importés de l'Active Directory, 6 machines du parc inventoriées par GLPI Agent ([étape 11](#étape-11--données-réelles--annuaire-ad-et-parc-complet)).
+
 ## Objectif et périmètre
 
-Inventorier au moins le poste Windows pilote avec GLPI Agent, puis présenter le cycle complet d'un ticket : création par un demandeur, attribution à un technicien, traitement et résolution. L'intégration LDAP à Active Directory est une extension à étudier après ce premier fonctionnement ; elle n'est pas un prérequis du premier test.
+Inventorier au moins le poste Windows pilote avec GLPI Agent, puis présenter le cycle complet d'un ticket : création par un demandeur, attribution à un technicien, traitement et résolution. L'intégration LDAP à Active Directory n'était pas un prérequis du premier test ; je l'ai ajoutée le 7 décembre 2026 pour que GLPI connaisse les vrais salariés de JCorp.
 
 GLPI et sa base MariaDB sont regroupés avec Grafana et Prometheus dans la VM de services AP 1 : **2 vCPU, 4 Gio RAM, 40 Gio disque**, Debian 13 sans interface graphique. Cette VM existe depuis le 12 novembre 2026 — VMID **705**, nom **`JCORP-SRV01`**, IP **`10.2.101.153/24`** — et son déroulé de création est documenté à part ([procédure](../VM%20Linux/Creation-des-VM-Linux.md)). GLPI n'est pas installé sur un contrôleur de domaine. Voir la [décision des deux VM](../Feuille-de-route.md#2-deux-vm-supplémentaires-retenues).
 
@@ -445,20 +447,101 @@ Le ticket a été rouvert, les rôles surnuméraires retirés, et la résolution
 
 ### Le tableau de bord n'affiche pas les données du parc
 
-En cherchant le ticket clos, la liste s'est affichée vide — comportement normal, le filtre par défaut masque les tickets clos. Mais le tableau de bord situé au-dessus annonçait des chiffres sans rapport avec l'installation :
-
-![Tableau de bord affichant des valeurs sans rapport avec la base](images/11-tableau-de-bord-valeurs-demo.png)
-
-| Indicateur | Tableau de bord | Base de données |
-| --- | --- | --- |
-| Tickets | 1 500 | **1** |
-| Tickets fermés | 14 600 | **1** |
-| Tickets assignés | 308 | **0** |
-| Tickets en attente | 67 | **0** |
-
-La base contient **un seul ticket**, aucun supprimé, un seul ordinateur et cinq comptes. Les valeurs affichées ne proviennent donc pas de l'installation : ce sont des données de démonstration du tableau de bord livré par défaut. L'origine exacte n'a pas été investiguée, mais le constat est établi par comptage direct.
+En cherchant le ticket clos, le tableau de bord situé au-dessus de la liste annonçait des chiffres sans rapport avec l'installation : **1 500 tickets**, 14 600 tickets fermés, 308 assignés, alors que la base ne contenait **qu'un seul ticket** (comptage direct en base). La capture prise ce jour-là a été retirée du dépôt pour ne laisser aucun chiffre inventé dans la documentation.
 
 C'est le même piège que l'interface ClamUI annonçant un système « protégé » après avoir analysé zéro fichier, relevé dans le TP antivirus : **un indicateur peut être affiché correctement et ne rien mesurer de réel**. Avant de présenter un tableau de bord comme une mesure du parc, il faut avoir vérifié qu'il interroge bien les données de l'installation.
+
+**Cause trouvée et corrigée le 7 décembre 2026** : l'option `is_demo_dashboards` de GLPI valait `1`, ce qui remplace les compteurs par des valeurs de démonstration. Voir l'[étape 11](#étape-11--données-réelles--annuaire-ad-et-parc-complet).
+
+## Étape 11 — Données réelles : annuaire AD et parc complet
+
+Le 7 décembre 2026, j'ai fait en sorte que GLPI ne montre que des chiffres réels de JCorp, cohérents avec l'Active Directory : mêmes salariés, mêmes services, mêmes machines.
+
+### Ce que contient réellement l'AD (relevé du 7 décembre 2026)
+
+| Élément | Nombre réel |
+| --- | ---: |
+| Salariés (comptes nominatifs dans `OU=Utilisateurs`) | **42** (14 services × 3 personnes) |
+| Groupes de sécurité JCorp (`OU=Groupes`) | **17** (14 services + 3 fonctions commerciales) |
+| Postes de travail (`OU=Postes`) | **2** : `USER1` (Windows 11) et `USER2-JCORP` (Debian 13) |
+| Contrôleurs de domaine | **2** : `JCORP-DC01` et `JCORP-DC02` |
+| Serveurs Linux hors domaine | **2** : `JCORP-SRV01` et `JCORP-APP01` |
+| NAS | **1** : `JCORP-NAS01` (TrueNAS) |
+
+### 1. Couper le tableau de bord de démonstration
+
+```bash
+cd /var/www/glpi
+sudo -u www-data php bin/console config:set is_demo_dashboards 0
+```
+
+`config:set` modifie un réglage de GLPI ; je le lance avec le compte `www-data` pour ne pas changer les droits des fichiers de GLPI. Résultat : `Configuration "is_demo_dashboards" updated.`, et les compteurs affichent maintenant les vraies valeurs de la base : 1 ticket, clos.
+
+![Tableau de bord des tickets avec les vraies valeurs : 1 ticket, 1 ticket fermé](images/11-tableau-de-bord-tickets-reel.png)
+
+### 2. Relier GLPI à l'Active Directory (LDAP)
+
+**Compte de service.** J'ai créé dans l'AD un compte dédié, `svc-glpi`, membre des seuls « Utilisateurs du domaine » : il peut lire l'annuaire, rien de plus. On ne relie pas une application à l'AD avec le compte administrateur : si GLPI était compromis, l'attaquant n'aurait qu'un droit de lecture.
+
+```powershell
+New-ADUser -Name 'svc-glpi' -SamAccountName 'svc-glpi' -UserPrincipalName 'svc-glpi@ad.jcorp' `
+  -Path 'CN=Users,DC=ad,DC=jcorp' -Description 'Compte de service GLPI : lecture de l annuaire (LDAP)' `
+  -AccountPassword (Read-Host -AsSecureString) -Enabled $true -PasswordNeverExpires $true -CannotChangePassword $true
+```
+
+**Annuaire dans GLPI** (*Configuration > Authentification > Annuaires LDAP*, préréglage « Active Directory ») :
+
+| Champ | Valeur | Pourquoi |
+| --- | --- | --- |
+| Serveur | `10.2.101.10`, port `389` | `JCORP-DC01` |
+| BaseDN | `OU=Utilisateurs,DC=ad,DC=jcorp` | seuls les salariés, pas les comptes système |
+| Filtre | `(&(objectClass=user)(objectCategory=person)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))` | personnes uniquement, comptes désactivés exclus |
+| Compte | `svc-glpi@ad.jcorp` | lecture seule |
+| Identifiant / synchronisation | `samaccountname` / `objectguid` | l'identifiant Windows ; l'`objectGUID` ne change jamais, même si le compte est renommé |
+| Réplicat | `10.2.101.151` (`JCORP-DC02`) | GLPI interroge DC02 si DC01 est en panne |
+
+![Annuaire LDAP Active Directory dans GLPI](images/13-ldap-formulaire.png)
+
+**Test** (onglet *Tester*) : les 5 étapes réussissent et la recherche trouve **42 entrées**, exactement le nombre de salariés de l'AD.
+
+![Test de l'annuaire : connexion, liaison et 42 entrées trouvées](images/14-ldap-test.png)
+
+**Import des comptes** :
+
+```bash
+sudo -u www-data php bin/console ldap:synchronize_users --only-create-new --no-interaction
+```
+
+Résultat : **42 importés**. GLPI compte maintenant 47 utilisateurs : les 42 salariés et les 5 comptes livrés avec GLPI (`glpi`, `tech`, `normal`, `post-only`, `glpi-system`).
+
+![Utilisateurs de GLPI : salariés importés de l'AD](images/17-utilisateurs-ad.png)
+
+**Services.** J'ai créé dans GLPI les 17 groupes de l'AD (`GG_Direction`, `GG_DSI`…), chacun relié à son groupe AD par son nom distinctif (`CN=GG_DSI,OU=Groupes,DC=ad,DC=jcorp`). Les groupes `GG_DSI` et `GG_Reseau_Systeme` peuvent recevoir des tickets (techniciens). **Écart :** la synchronisation LDAP n'a pas rempli les appartenances, car les comptes n'avaient pas changé depuis l'import. J'ai donc relevé les membres de chaque groupe dans l'AD (`Get-ADGroupMember`) et je les ai ajoutés à GLPI à partir de cette liste : **45 appartenances** pour 42 salariés (les 3 commerciaux ont aussi un groupe de fonction).
+
+![Les 17 groupes de l'AD dans GLPI](images/18-groupes-services-ad.png)
+
+### 3. Inventorier tout le parc
+
+Avant cette étape, seul `JCORP-DC01` était inventorié. J'ai installé GLPI Agent 1.21 sur toutes les autres machines qui l'acceptent, chaque fois avec le tag `JCorp` et l'adresse `http://10.2.101.153/front/inventory.php`. Avant chaque installation, j'ai vérifié l'empreinte SHA-256 du fichier téléchargé avec celle publiée sur GitHub par le projet.
+
+| Machine | Méthode |
+| --- | --- |
+| `JCORP-SRV01`, `JCORP-APP01`, `User2-JCorp` (Linux) | installateur officiel `glpi-agent-1.21-linux-installer.pl --server=… --tag=JCorp --type=typical --service`, puis `glpi-agent --force` |
+| `JCORP-DC02` | `msiexec /i GLPI-Agent-1.21-x64.msi /quiet SERVER=… TAG=JCorp RUNNOW=1` |
+| `User1` (poste Windows 11) | **GPO `JCORP-Postes-AgentGLPI`** liée à `OU=Postes` : un script de démarrage installe l'agent depuis `\\ad.jcorp\NETLOGON\GLPI\` s'il est absent ([script](scripts/JCORP-AgentGLPI.ps1), [création de la GPO](scripts/Creer-GPO-AgentGLPI.ps1)) |
+| `JCORP-DC01` | déjà inventorié ; tag `JCorp` ajouté (il était vide) |
+
+La GPO est la méthode d'entreprise : tout nouveau poste rangé dans `OU=Postes` installe l'agent seul, au premier démarrage, sans intervention. Le poste `User1` l'a appliquée au redémarrage (forcé depuis Proxmox, Windows ignorant l'arrêt ACPI) et son inventaire est arrivé à 11:54.
+
+**Non inventorié : le NAS TrueNAS.** C'est un système fermé (appliance), on n'y installe pas de logiciel tiers. Il faudrait l'inventorier par le réseau (SNMP), ce qui n'est pas fait.
+
+**Résultat :** **6 ordinateurs**, chacun avec son vrai système (Windows Server 2022, Windows 11 Professionnel, Debian 13), soit les 2 postes et les 4 serveurs du domaine et du labo.
+
+![Les 6 ordinateurs inventoriés](images/16-ordinateurs-inventories.png)
+
+![Tableau de bord du parc : 6 ordinateurs](images/15-tableau-de-bord-parc.png)
+
+Le compteur « Logiciels » (environ 2 000) est lui aussi réel : c'est la somme des paquets Linux et des logiciels Windows remontés par les 6 agents.
 
 ## Recette
 
@@ -484,11 +567,11 @@ C'est le même piège que l'interface ClamUI annonçant un système « protégé
 | Point de collecte | route servie, méthodes restreintes | `405` sur `GET`, `200` sur `POST` | Oui |
 | Agent installé | service actif sur la machine cible | `STATE : 4 RUNNING`, version 1.21 | Oui |
 | Remontée d'inventaire | requêtes acceptées par le serveur | 4 `POST` en `200` | Oui |
-| Fiche créée | machine visible dans l'inventaire | `JCORP-DC01`, créée et datée | Oui |
+| Fiche créée | machine visible dans l'inventaire | `JCORP-DC01`, créée et datée ; 6 machines depuis le 7 décembre 2026 | Oui |
 | Données cohérentes | système, matériel et logiciels crédibles | Windows Server 2022 21H2, 1 CPU, 1 disque, 45 logiciels | Oui |
 | Recoupement de la collecte | données conformes à une source indépendante | MAC identique à la configuration Proxmox de la VM | Oui |
-| Machine inventoriée | VM 701 `User1-JCorp-Windows` | `JCORP-DC01`, VM 700 | **Écart assumé** |
-| Tag de l'agent | `JCorp` | `NULL` | Non |
+| Machine inventoriée | VM 701 `User1-JCorp-Windows` | `JCORP-DC01` le 12 novembre ; `User1` (VM 701) ajouté par GPO le 7 décembre 2026 | Oui, au 7 décembre |
+| Tag de l'agent | `JCorp` | `NULL` le 12 novembre ; `JCorp` sur les 6 agents le 7 décembre 2026 | Oui, au 7 décembre |
 | Authentification des agents | dépôt d'inventaire contrôlé | `auth_required` à `none` | Écart documenté |
 | Accès depuis un poste client | page atteinte depuis un poste du VLAN | atteinte depuis `JCORP-DC01` | Partiel |
 | Création d'un ticket | ticket déposé par un compte demandeur | n° 1 créé par `post-only` à 16:47:55 | Oui |
@@ -498,7 +581,11 @@ C'est le même piège que l'interface ClamUI annonçant un système « protégé
 | Résolution et clôture | dates enregistrées | 17:04:24 et 17:04:41, statut `Clos` | Oui |
 | Trace du traitement | suivis visibles dans le ticket | suivis perdus à la correction, 36 entrées d'historique système | Partiel |
 | Auteur de la solution | le technicien attributaire | `glpi`, super-administrateur | Non |
-| Tableau de bord | indicateurs reflétant le parc | valeurs de démonstration sans rapport avec la base | **Non conforme** |
+| Tableau de bord | indicateurs reflétant le parc | démonstration le 12 novembre ; vraies valeurs (1 ticket, 6 ordinateurs) après `is_demo_dashboards = 0` le 7 décembre 2026 | Oui, au 7 décembre |
+| Annuaire LDAP | test de connexion réussi | 5 étapes réussies, 42 entrées trouvées | Oui |
+| Import des salariés | autant de comptes que dans l'AD | 42 importés, 42 dans `OU=Utilisateurs` | Oui |
+| Services | groupes de l'AD dans GLPI | 17 groupes, 45 appartenances | Oui, appartenances ajoutées à partir de l'AD |
+| Parc inventorié | toutes les machines qui acceptent un agent | 6 ordinateurs ; NAS non inventorié | Oui, sauf le NAS |
 
 ## Comptes par défaut — traité le 12 novembre 2026
 
@@ -529,20 +616,22 @@ Le fait que ces comptes soient livrés actifs avec des identifiants publics est 
 - [x] Déclencher un inventaire et vérifier le nom, le système et les caractéristiques remontées. *Réalisé sur `JCORP-DC01` et non sur la VM 701, écart assumé.*
 - [x] Créer un ticket de démonstration avec un compte demandeur.
 - [x] Attribuer, traiter et résoudre ce ticket, puis le clore.
-- [ ] Appliquer le tag `JCorp` à l'agent, resté vide.
-- [ ] Remplacer le tableau de bord par défaut par un tableau interrogeant réellement le parc.
-- [ ] Créer l'enregistrement DNS `glpi.ad.jcorp` sur `JCORP-DC01` et vérifier l'accès par ce nom.
+- [x] Appliquer le tag `JCorp` à l'agent, resté vide. *Fait le 7 décembre 2026, sur les 6 agents.*
+- [x] Afficher les vraies données dans le tableau de bord. *Mode démonstration coupé le 7 décembre 2026.*
+- [x] Relier GLPI à l'Active Directory. *42 salariés et 17 groupes importés le 7 décembre 2026.*
+- [x] Inventorier tout le parc. *6 machines le 7 décembre 2026, dont le poste Windows 11 par GPO ; NAS non inventorié.*
+- [x] Créer l'enregistrement DNS `glpi.ad.jcorp` sur `JCORP-DC01` et vérifier l'accès par ce nom. *Fait le 4 décembre 2026 avec le HTTPS interne.*
 - [ ] Restreindre le dépôt d'inventaire, aujourd'hui sans authentification.
 
 ## Limites
 
-**Le service est en HTTP seul.** Aucun certificat n'est en place, les identifiants circulent donc en clair sur le VLAN 700. Acceptable sur un réseau de laboratoire fermé, à corriger avant tout usage réel, et lié à la question du certificat laissée ouverte dans la [feuille de route](../Feuille-de-route.md#3-décisions-à-prendre-avant-installation).
+**HTTPS depuis le 4 décembre 2026.** `https://glpi.ad.jcorp` utilise un certificat de l'autorité interne JCorp ([HTTPS interne](../HTTPS/HTTPS-interne.md)). L'adresse `http://10.2.101.153` reste ouverte pour les agents d'inventaire.
 
-**L'enregistrement DNS n'existe pas.** L'hôte virtuel attend `glpi.ad.jcorp`, mais seule l'adresse IP permet d'atteindre le service aujourd'hui. L'enregistrement reste à créer sur le contrôleur de domaine.
+**Le lien LDAP n'est pas chiffré.** GLPI lit l'annuaire en LDAP simple (port 389) : le mot de passe de `svc-glpi` circule en clair sur le VLAN 700. En entreprise, on passerait en LDAPS (port 636).
 
 **Aucune sauvegarde n'est en place.** Ni la base ni les fichiers de GLPI ne sont sauvegardés, conformément au périmètre du projet qui exclut le chantier global de sauvegarde et restauration. C'est une limite à connaître : une perte de la VM 705 entraînerait la perte de l'inventaire et des tickets.
 
-**L'authentification reste locale.** L'extension `ldap` de PHP est installée, mais l'intégration à Active Directory n'est pas configurée : les comptes GLPI n'ont aucun lien avec le domaine `ad.jcorp`.
+**L'import des salariés n'est pas automatique.** Un salarié ajouté dans l'AD n'apparaît dans GLPI qu'après une nouvelle synchronisation (`ldap:synchronize_users`) ; elle n'est pas planifiée.
 
 **Aucune capture n'accompagne cette procédure**, l'installation ayant été menée entièrement en ligne de commande. Les preuves sont les sorties reproduites ci-dessus. Les captures de l'interface web seront ajoutées dans [images](images/README.md) à partir de l'étape du poste client.
 

@@ -32,7 +32,7 @@ Je conserve une infrastructure simple : Proxmox, réseau VLAN 700, deux contrôl
 
 Le programme est complété le 29 octobre 2026 :
 
-- [x] AP 1 : GLPI pour l'inventaire et le cycle d'un ticket. *Réalisé le 12 novembre 2026 : GLPI 11.0.13 sur `JCORP-SRV01`, actions automatiques en service, comptes par défaut sécurisés, GLPI Agent 1.21 remontant l'inventaire de `JCORP-DC01`, ticket n° 1 créé, attribué, résolu et clos.*
+- [x] AP 1 : GLPI pour l'inventaire et le cycle d'un ticket. *Réalisé le 12 novembre 2026 : GLPI 11.0.13 sur `JCORP-SRV01`, actions automatiques en service, comptes par défaut sécurisés, GLPI Agent 1.21 remontant l'inventaire de `JCORP-DC01`, ticket n° 1 créé, attribué, résolu et clos. Complété le 7 décembre 2026 : 42 salariés et 17 groupes importés de l'AD (LDAP), 6 machines inventoriées (dont le poste Windows 11 par la GPO `JCORP-Postes-AgentGLPI`), tableau de bord sur les vraies données.*
 - [x] AP 1 : Grafana/Prometheus pour les métriques Windows/Linux et une alerte testée. *`JCORP-SRV01` et `JCORP-DC01` supervisés, alerte déclenchée puis résolue le 19 novembre 2026.*
 - [x] AP 2 : Dokploy pour déployer un site d'offres de serveurs de jeux et sa base. *Site Checkpoint et PostgreSQL 18, le 26 novembre 2026.*
 - [x] AP 2 : DNS/HTTPS, mise à jour depuis GitHub, logs, retour de version applicative et extension de la supervision. *Les 15 tests du [plan de validation](../AP%202/Plan-de-validation.md) réussis entre le 26 novembre et le 4 décembre 2026.*

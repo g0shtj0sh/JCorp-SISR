@@ -14,7 +14,7 @@ Le périmètre est complété par GLPI pour l'inventaire et le support, puis Gra
 | [Architecture du réseau](../Infrastructure/Architecture-du-reseau.md) | Réseau VLAN 700 et machines virtuelles | À jour |
 | [Active Directory, GPO, DHCP et contrôleurs](../Infrastructure/Active%20Directory/Active-Directory-GPO-DHCP-Controleurs-de-domaine.md) | Domaine, DNS, DHCP, OU, comptes et GPO | Opérationnel |
 | [TrueNAS](../Infrastructure/TrueNAS/TrueNAS.md) | Stockage, jonction AD, partage Commun, permissions et lecteur S: | Terminé |
-| [GLPI](../Infrastructure/GLPI/GLPI.md) | Inventaire du poste pilote et cycle de ticket | **Terminé** — serveur, inventaire et ticket démontrés |
+| [GLPI](../Infrastructure/GLPI/GLPI.md) | Inventaire du poste pilote et cycle de ticket | **Terminé** — serveur, inventaire et ticket démontrés ; données réelles de l'AD et parc complet (6 machines) depuis le 7 décembre 2026 |
 | [Grafana et Prometheus](../Infrastructure/Supervision/Grafana-Prometheus.md) | Tableaux de bord et alerte testée | **Réalisé le 19 novembre 2026** |
 | [Feuille de route](../Infrastructure/Feuille-de-route.md) | Ordre des étapes, ressources et décisions | Terminée |
 | [Création des VM Linux](../Infrastructure/VM%20Linux/Creation-des-VM-Linux.md) | VM 705 `JCORP-SRV01` et 706 `JCORP-APP01` | Réalisée et vérifiée |
@@ -42,7 +42,7 @@ GLPI/MariaDB et Grafana/Prometheus sont regroupés dans une seule VM Linux de se
 
 - [x] Installer GLPI. *GLPI **11.0.13** sur `JCORP-SRV01`, Apache 2.4.71, PHP 8.4.27, MariaDB 11.8.6. Intégrité du code validée, actions automatiques déclenchées chaque minute par un timer systemd, page d'authentification joignable depuis le VLAN 700.*
 - [x] Changer les mots de passe des quatre comptes livrés par défaut.
-- [x] Inventorier au moins un poste Windows avec GLPI Agent. *GLPI Agent **1.21**. Machine inventoriée : `JCORP-DC01` (VM 700) et non la VM 701 prévue — écart assumé et documenté. Windows Server 2022 21H2, 45 logiciels, MAC recoupée avec la configuration Proxmox.*
+- [x] Inventorier au moins un poste Windows avec GLPI Agent. *GLPI Agent **1.21**. Machine inventoriée : `JCORP-DC01` (VM 700) et non la VM 701 prévue — écart assumé et documenté. Windows Server 2022 21H2, 45 logiciels, MAC recoupée avec la configuration Proxmox. Le 7 décembre 2026, la VM 701 a été ajoutée par GPO, avec `JCORP-DC02`, `JCORP-SRV01`, `JCORP-APP01` et le poste Debian : 6 machines inventoriées.*
 - [x] Créer, attribuer, traiter et résoudre un ticket de démonstration. *Ticket n° 1 sur la disparition du lecteur `S:`, créé par `post-only`, attribué à `tech`, solution enregistrée et approuvée, clos le 12 novembre 2026 à 17:04:41.*
 - [x] Installer Grafana, Prometheus et les collecteurs d'une cible Windows et d'une cible Linux. *Prometheus 2.53.3 et Grafana 13.3.1 sur `JCORP-SRV01`, Node Exporter 1.9.0 (Linux) et Windows Exporter 0.31.3 sur `JCORP-DC01`, les deux cibles UP.*
 - [x] Afficher CPU, RAM, disque et disponibilité. *Tableau Node Exporter Full importé, valeurs réelles affichées.*
