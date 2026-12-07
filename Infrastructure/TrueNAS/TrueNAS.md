@@ -354,4 +354,8 @@ J'ai ouvert le lecteur par double-clic : le dossier de test `t`, créé précéd
 
 Le NAS est retenu comme terminé pour le périmètre du projet : les captures valident le partage et le lecteur réseau ; Joshua confirme les contrôles complémentaires.
 
+## 16. Activer SNMP pour l'inventaire GLPI (7 décembre 2026)
+
+TrueNAS n'accepte pas l'agent GLPI. Pour qu'il apparaisse dans le parc, j'ai activé le service **SNMP** (*System > Services > SNMP*) : version v2c en lecture seule, une communauté aléatoire à la place de `public` (non reproduite ici), lieu `JCorp - Proxmox pve, VM 704`, démarrage automatique. SRV01 l'interroge chaque nuit et l'envoie à GLPI : voir [GLPI, étape 11, point 4](../GLPI/GLPI.md#4-inventorier-le-nas-par-snmp-sans-agent). Contrôle : le NAS répond `JCORP-NAS01` avec la communauté JCorp et ne répond pas à `public`.
+
 [Retour à l'infrastructure](../README.md)

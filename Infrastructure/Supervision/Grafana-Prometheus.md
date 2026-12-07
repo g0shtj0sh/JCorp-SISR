@@ -821,13 +821,44 @@ Le 4 décembre 2026, j'ajoute au fichier de provisioning un groupe `checkpoint` 
 | Règle | Requête | Déclenchement |
 | --- | --- | --- |
 | Site Checkpoint injoignable | `probe_success{job="checkpoint-site"}` | vaut 0 pendant 1 minute ; aussi sans donnée (sonde en panne) |
-| Certificat du site bientôt expiré | `(probe_ssl_earliest_cert_expiry{job="checkpoint-site"} - time()) / 86400` | moins de 30 jours avant l'expiration |
+| Certificat du site bientôt expiré | `(probe_ssl_earliest_cert_expiry{job="checkpoint-site"} - time()) / 86400` | moins de 30 jours avant l'expiration (étendue aux DC à l'étape 20) |
 
 La cible de la sonde passe de `http://` à `https://checkpoint.ad.jcorp/` dans `/etc/prometheus/prometheus.yml`, après la mise en place du [HTTPS interne](../HTTPS/HTTPS-interne.md) ; SRV01 approuve l'autorité JCorp (`update-ca-certificates`), donc la sonde vérifie vraiment le certificat. `root_url` de Grafana vaut désormais `https://grafana.ad.jcorp/`, les liens des messages Discord y mènent.
 
 Mise en place : copie du fichier dans `/etc/grafana/provisioning/alerting/`, puis `systemctl restart grafana-server` ; le journal affiche `finished to provision alerting` sans erreur.
 
 **Résultat observé :** test T12 du [plan de validation](../../AP%202/Plan-de-validation.md#test-t12-du-4-décembre-2026) : site arrêté à 18:50:00, alerte envoyée à 18:51:39, résolution envoyée à 18:52:39 après la relance.
+
+## Étape 20 — Surveillance des certificats LDAPS des DC (AP 1)
+
+Le 7 décembre 2026. GLPI lit l'AD en LDAPS ([GLPI, étape 11, 2 bis](../GLPI/GLPI.md)) avec des certificats JCorp qui expirent le 11 mars 2029. Avant cette étape, l'alerte de certificat ne regardait que le site Checkpoint.
+
+**Blackbox Exporter** : un module `tls_connect` ajouté à `/etc/prometheus/blackbox.yml`. Il ouvre une connexion TCP sur le port 636 et fait la poignée de main TLS ; comme SRV01 approuve JCorp Root CA, un certificat non signé par JCorp ou au mauvais nom ferait échouer la sonde.
+
+```yaml
+  tls_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: "ip4"
+      tls: true
+```
+
+**Prometheus** : un job `ldaps-dc` dans `/etc/prometheus/prometheus.yml`, construit comme `checkpoint-site`, avec les cibles `jcorp-dc01.ad.jcorp:636` et `jcorp-dc02.ad.jcorp:636` et `module: [tls_connect]`. Contrôle : `promtool check config` → `SUCCESS` ; `blackbox_exporter --config.check` → `Config file is ok`. Sauvegardes avant modification : `/root/blackbox.yml.avant-ldaps`, `/root/prometheus.yml.avant-ldaps`.
+
+```text
+probe_success 1
+probe_tls_version_info{version="TLS 1.2"} 1
+probe_ssl_earliest_cert_expiry 1.86792644e+09    # = 11 mars 2029, pour chaque DC
+```
+
+![Les deux DC sondés en LDAPS, cibles UP](images/74-cibles-ldaps-dc.png)
+
+**Alerte** : dans le [fichier de provisioning](alerting/jcorp-alertes.yaml), la règle devient « Certificat bientôt expiré » (même identifiant `jcorp-certificat-site`) avec la requête `(probe_ssl_earliest_cert_expiry{job=~"checkpoint-site|ldaps-dc"} - time()) / 86400`, toujours **moins de 30 jours**, étiquette `projet: jcorp`. Elle suit donc 3 certificats.
+
+**Test** : j'ai relevé le seuil à 900 jours pendant deux minutes. Les 3 instances sont passées en *Alerting* et le point de contact `Discord JCorp` a envoyé la notification à 15:20:05 sans erreur (dernière tentative, `lastNotifyAttemptError: null`). J'ai remis 30 jours : règle revenue à *Normal*, fichier du serveur identique à celui du dépôt (même empreinte MD5).
+
+![La règle suit le site et les deux DC, état Normal](images/75-alerte-certificats-site-et-dc.png)
 
 ## Étapes prévues
 
@@ -873,6 +904,7 @@ Mise en place : copie du fichier dans `/etc/grafana/provisioning/alerting/`, pui
 | Alertes complémentaires | règles chargées depuis un fichier versionné, évaluées sans erreur | 16 règles, origine `file`, 0 erreur après correction de l'UID | Oui |
 | Tableau JCorp | toutes les sections alimentées, aucun panneau vide | 57 panneaux affichant des valeurs réelles | Oui |
 | Extension AP 2 | hôte, conteneurs et site observables | `JCORP-APP01`, site (sonde HTTPS) et serveurs de jeu dans le tableau JCorp ; alerte « Site Checkpoint injoignable » reçue sur Discord | Oui (T11 le 3/12, T12 le 4/12) |
+| Certificats LDAPS des DC | DC01 et DC02 sondés, alerte Discord 30 jours avant | `ldaps-dc` 2/2 UP, TLS 1.2, fin le 11/03/2029 ; notification reçue au seuil de test | Oui |
 
 Voir le [guide des captures](images/README.md).
 

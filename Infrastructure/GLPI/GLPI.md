@@ -603,7 +603,7 @@ Avant cette étape, seul `JCORP-DC01` était inventorié. J'ai installé GLPI Ag
 
 La GPO est la méthode d'entreprise : tout nouveau poste rangé dans `OU=Postes` installe l'agent seul, au premier démarrage, sans intervention. Le poste `User1` l'a appliquée au redémarrage (forcé depuis Proxmox, Windows ignorant l'arrêt ACPI) et son inventaire est arrivé à 11:54.
 
-**Non inventorié : le NAS TrueNAS.** C'est un système fermé (appliance), on n'y installe pas de logiciel tiers. Il faudrait l'inventorier par le réseau (SNMP), ce qui n'est pas fait.
+**Le NAS TrueNAS n'accepte pas d'agent.** C'est un système fermé (appliance), on n'y installe pas de logiciel tiers. Je l'inventorie par le réseau, en SNMP (point 4 ci-dessous).
 
 **Résultat :** **6 ordinateurs**, chacun avec son vrai système (Windows Server 2022, Windows 11 Professionnel, Debian 13), soit les 2 postes et les 4 serveurs du domaine et du labo.
 
@@ -612,6 +612,57 @@ La GPO est la méthode d'entreprise : tout nouveau poste rangé dans `OU=Postes`
 ![Tableau de bord du parc : 6 ordinateurs](images/15-tableau-de-bord-parc.png)
 
 Le compteur « Logiciels » (environ 2 000) est lui aussi réel : c'est la somme des paquets Linux et des logiciels Windows remontés par les 6 agents.
+
+### 4. Inventorier le NAS par SNMP (sans agent)
+
+Fait le 7 décembre 2026. **SNMP** est le protocole qui sert à interroger un équipement à distance (switch, imprimante, NAS) : on lit ses informations au lieu d'installer un logiciel dessus. C'est la méthode « sans agent » de GLPI.
+
+**Sur TrueNAS** (*System > Services > SNMP*, fait ici par l'API de TrueNAS) :
+
+| Réglage | Valeur |
+| --- | --- |
+| Version | SNMP v2c, en lecture seule (TrueNAS ne permet pas d'écrire par SNMP) |
+| Communauté | une chaîne aléatoire `jcorp-…` qui remplace `public` ; non reproduite ici, gardée dans le coffre de mots de passe |
+| Lieu / contact | `JCorp - Proxmox pve, VM 704` / Joshua Melgar |
+| Service | démarré et lancé au démarrage du NAS |
+
+Contrôle depuis SRV01 (`apt install snmp`) :
+
+```text
+$ snmpget -v2c -c <communauté> 10.2.101.152 1.3.6.1.2.1.1.1.0 1.3.6.1.2.1.1.5.0
+iso.3.6.1.2.1.1.1.0 = STRING: "TrueNAS-25.10.1. Hardware: x86_64 QEMU Virtual CPU version 2.5+. …"
+iso.3.6.1.2.1.1.5.0 = STRING: "JCORP-NAS01"
+$ snmpget -v2c -t1 -r0 -c public 10.2.101.152 1.3.6.1.2.1.1.5.0
+Timeout: No Response from 10.2.101.152.
+```
+
+Le NAS répond avec la bonne communauté et **refuse `public`**, la communauté par défaut que tout le monde essaie.
+
+**Sur SRV01**, l'agent GLPI déjà installé fait l'interrogation. Il lui manquait le module réseau : j'ai installé le paquet officiel `glpi-agent-task-network_1.21-1_all.deb` (même version que l'agent), qui ajoute `glpi-netdiscovery` (découverte) et `glpi-netinventory` (inventaire). La découverte de `10.2.101.152` a bien trouvé `JCORP-NAS01` (MAC `bc:24:11:63:eb:a9`, domaine `JCORP`).
+
+L'inventaire est lancé par le script [`jcorp-inventaire-nas.sh`](scripts/jcorp-inventaire-nas.sh) : `glpi-netinventory` interroge le NAS, puis `glpi-injector` envoie le résultat à `http://10.2.101.153/front/inventory.php`. La communauté est lue dans `/etc/glpi-agent/snmp-nas.secret` (lisible par root seul), jamais dans le script. Un *timer* systemd ([service](scripts/jcorp-inventaire-nas.service), [timer](scripts/jcorp-inventaire-nas.timer)) le relance **chaque nuit à 02:30**.
+
+**Incident : un faux « Hub ».** Au premier envoi, GLPI a créé deux « actifs non gérés » : un `Hub` et un appareil `ens18`. Le NAS envoie la liste des machines qu'il voit sur le réseau (sa table ARP : DC01, SRV01…), et GLPI l'a prise pour des câbles branchés sur son port, comme sur un switch. Ce hub n'existe pas. **Correction :** j'ai supprimé ces deux fiches (sauvegarde avant : `/root/glpi-avant-menage-hub.sql.gz` sur SRV01) et le script retire maintenant le bloc `<CONNECTIONS>` avant l'envoi. Après un nouvel envoi : 0 actif non géré.
+
+**Résultat :** `JCORP-NAS01` apparaît dans *Parc > Matériels réseau*, avec son système (TrueNAS 25.10.1), son numéro de série, sa MAC, sa mémoire (9 952 Mio) et son lieu. Le parc compte maintenant **les 7 machines** : 6 ordinateurs (agents) et le NAS (SNMP).
+
+![Le NAS JCORP-NAS01 inventorié par SNMP dans les matériels réseau](images/20-nas-snmp-materiel-reseau.png)
+
+### 5. Planifier la synchronisation des salariés
+
+Fait le 7 décembre 2026. Jusque-là, un salarié créé dans l'AD n'arrivait dans GLPI que si je relançais la synchronisation à la main. Elle tourne maintenant **chaque nuit à 02:00**, par un *timer* systemd ([service](scripts/jcorp-glpi-synchro-ad.service), [timer](scripts/jcorp-glpi-synchro-ad.timer)) qui lance avec le compte du serveur web (`www-data`) :
+
+```text
+php /var/www/glpi/bin/console ldap:synchronize_users --no-interaction
+```
+
+Sans option, la commande fait les deux : elle importe les nouveaux salariés et met à jour ceux qui existent. Elle passe par le LDAPS (point 2 bis).
+
+**Résultat observé** (lancement manuel du service pour le tester) : `Importé 0, Synchronisé 42, Supprimé 0`, service terminé sans erreur ; prochains passages affichés par `systemctl list-timers` : synchronisation le 8 décembre à 02:00, inventaire du NAS à 02:30. **Non testé :** l'arrivée d'un salarié *nouvellement créé* dans l'AD (aucun compte de test créé).
+
+### 6. Surveiller les certificats LDAPS des DC
+
+Fait le 7 décembre 2026. Les certificats de DC01 et DC02 expirent le 11 mars 2029 ; s'ils expirent, GLPI ne peut plus lire l'AD. Prometheus les vérifie maintenant toutes les 15 secondes, et l'alerte Discord « Certificat bientôt expiré » prévient 30 jours avant. Détail dans [Supervision, étape 20](../Supervision/Grafana-Prometheus.md#étape-20--surveillance-des-certificats-ldaps-des-dc-ap-1).
 
 ## Recette
 
@@ -656,7 +707,11 @@ Le compteur « Logiciels » (environ 2 000) est lui aussi réel : c'est la somme
 | Lien LDAP chiffré | GLPI joint les DC en LDAPS, certificat vérifié | port 636 sur DC01 et DC02, `Verification: OK`, test GLPI et réplicat réussis, aucune connexion sur le 389 pendant la synchronisation | Oui, au 7 décembre |
 | Import des salariés | autant de comptes que dans l'AD | 42 importés, 42 dans `OU=Utilisateurs` | Oui |
 | Services | groupes de l'AD dans GLPI | 17 groupes, 45 appartenances | Oui, appartenances ajoutées à partir de l'AD |
-| Parc inventorié | toutes les machines qui acceptent un agent | 6 ordinateurs ; NAS non inventorié | Oui, sauf le NAS |
+| Parc inventorié | toutes les machines du parc | 6 ordinateurs par agent + le NAS par SNMP | Oui, au 7 décembre |
+| SNMP du NAS | réponse avec la communauté JCorp, refus de `public` | `JCORP-NAS01` répond, `public` : `Timeout` | Oui |
+| Inventaire du NAS | fiche dans GLPI, sans faux équipement | `JCORP-NAS01` dans Matériels réseau, 0 actif non géré | Oui, après correction |
+| Synchronisation planifiée | lancement automatique chaque nuit | *timer* actif (02:00), essai : 42 synchronisés, 0 erreur | Oui ; import d'un nouveau salarié non testé |
+| Certificats LDAPS surveillés | les 2 DC sondés, alerte Discord | `ldaps-dc` 2/2 UP ; alerte déclenchée au seuil de test et reçue par Discord | Oui |
 
 ## Comptes par défaut — traité le 12 novembre 2026
 
@@ -691,7 +746,9 @@ Le fait que ces comptes soient livrés actifs avec des identifiants publics est 
 - [x] Afficher les vraies données dans le tableau de bord. *Mode démonstration coupé le 7 décembre 2026.*
 - [x] Relier GLPI à l'Active Directory. *42 salariés et 17 groupes importés le 7 décembre 2026.*
 - [x] Chiffrer le lien avec l'AD (LDAPS). *Fait le 7 décembre 2026 : certificats JCorp sur DC01 et DC02, port 636.*
-- [x] Inventorier tout le parc. *6 machines le 7 décembre 2026, dont le poste Windows 11 par GPO ; NAS non inventorié.*
+- [x] Inventorier tout le parc. *7 machines le 7 décembre 2026 : 6 par agent (dont le poste Windows 11 par GPO) et le NAS par SNMP.*
+- [x] Planifier la synchronisation des salariés. *Chaque nuit à 02:00 depuis le 7 décembre 2026.*
+- [x] Surveiller les certificats LDAPS des DC. *Alerte Discord 30 jours avant, depuis le 7 décembre 2026.*
 - [x] Créer l'enregistrement DNS `glpi.ad.jcorp` sur `JCORP-DC01` et vérifier l'accès par ce nom. *Fait le 4 décembre 2026 avec le HTTPS interne.*
 - [ ] Restreindre le dépôt d'inventaire, aujourd'hui sans authentification.
 
@@ -699,11 +756,13 @@ Le fait que ces comptes soient livrés actifs avec des identifiants publics est 
 
 **HTTPS depuis le 4 décembre 2026.** `https://glpi.ad.jcorp` utilise un certificat de l'autorité interne JCorp ([HTTPS interne](../HTTPS/HTTPS-interne.md)). L'adresse `http://10.2.101.153` reste ouverte pour les agents d'inventaire.
 
-**Lien LDAP chiffré depuis le 7 décembre 2026.** GLPI lit l'annuaire en LDAPS (port 636, étape 11, 2 bis). Les certificats des DC expirent le 11 mars 2029 : aucune alerte ne surveille cette date, contrairement au site Checkpoint. Il faudra les renouveler avant (`certreq` sur le DC, puis `jcorp-ca.sh signe`).
+**Lien LDAP chiffré depuis le 7 décembre 2026.** GLPI lit l'annuaire en LDAPS (port 636, étape 11, 2 bis). Les certificats des DC expirent le 11 mars 2029 ; depuis le 7 décembre 2026, l'alerte « Certificat bientôt expiré » prévient sur Discord 30 jours avant. Le renouvellement reste manuel : `certreq` sur le DC, puis `jcorp-ca.sh signe`.
 
 **Aucune sauvegarde n'est en place.** Ni la base ni les fichiers de GLPI ne sont sauvegardés, conformément au périmètre du projet qui exclut le chantier global de sauvegarde et restauration. C'est une limite à connaître : une perte de la VM 705 entraînerait la perte de l'inventaire et des tickets.
 
-**L'import des salariés n'est pas automatique.** Un salarié ajouté dans l'AD n'apparaît dans GLPI qu'après une nouvelle synchronisation (`ldap:synchronize_users`) ; elle n'est pas planifiée.
+**Import des salariés : une fois par nuit.** Depuis le 7 décembre 2026, la synchronisation tourne à 02:00 : un salarié créé dans l'AD apparaît dans GLPI au plus tard le lendemain matin (ou tout de suite si on lance `systemctl start jcorp-glpi-synchro-ad`).
+
+**Le NAS est inventorié en SNMP v2c.** La communauté circule en clair sur le réseau (limite connue de la v2c) ; SNMP v3, chiffré, serait l'étape suivante. Il est vu comme un matériel réseau, sans la liste de ses logiciels.
 
 **Aucune capture n'accompagne cette procédure**, l'installation ayant été menée entièrement en ligne de commande. Les preuves sont les sorties reproduites ci-dessus. Les captures de l'interface web seront ajoutées dans [images](images/README.md) à partir de l'étape du poste client.
 

@@ -1,0 +1,7 @@
+[Unit]
+Description=JCorp - inventaire SNMP du NAS TrueNAS vers GLPI
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/jcorp-inventaire-nas.sh

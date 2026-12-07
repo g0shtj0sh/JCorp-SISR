@@ -31,6 +31,7 @@ Les captures redeviennent nécessaires **à partir de l'interface web**, qui ne 
 | `17-utilisateurs-ad.png` | Utilisateurs : salariés importés de l'AD (47 comptes au total) | **Produite** le 7 décembre 2026 |
 | `18-groupes-services-ad.png` | Les 17 groupes de l'AD | **Produite** le 7 décembre 2026 |
 | `19-ldaps-replicat.png` | Réplicat `JCORP-DC02` en LDAPS (`ldaps://jcorp-dc02.ad.jcorp:636`) | **Produite** le 7 décembre 2026 |
+| `20-nas-snmp-materiel-reseau.png` | Le NAS `JCORP-NAS01` inventorié par SNMP (Matériels réseau) | **Produite** le 7 décembre 2026 |
 
 ## Une capture qui illustre un piège plutôt qu'une réussite
 

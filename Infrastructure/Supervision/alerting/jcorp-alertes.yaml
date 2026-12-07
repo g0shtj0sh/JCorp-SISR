@@ -676,7 +676,7 @@ groups:
         notification_settings:
           receiver: "Discord JCorp"
       - uid: "jcorp-certificat-site"
-        title: "Certificat du site bientôt expiré"
+        title: "Certificat bientôt expiré"
         condition: "C"
         data:
           - refId: "A"
@@ -686,7 +686,7 @@ groups:
             datasourceUid: "fg4rc36iaca2oe"
             model:
               refId: "A"
-              expr: "(probe_ssl_earliest_cert_expiry{job=\"checkpoint-site\"} - time()) / 86400"
+              expr: "(probe_ssl_earliest_cert_expiry{job=~\"checkpoint-site|ldaps-dc\"} - time()) / 86400"
               instant: true
               range: false
               intervalMs: 1000
@@ -707,9 +707,9 @@ groups:
         for: "0s"
         labels:
           severite: "avertissement"
-          projet: "checkpoint"
+          projet: "jcorp"
         annotations:
-          summary: "Le certificat HTTPS de {{ $labels.instance }} expire dans moins de 30 jours : le refaire avec jcorp-ca.sh"
+          summary: "Le certificat (HTTPS ou LDAPS) de {{ $labels.instance }} expire dans moins de 30 jours : le refaire avec jcorp-ca.sh"
         isPaused: false
         notification_settings:
           receiver: "Discord JCorp"

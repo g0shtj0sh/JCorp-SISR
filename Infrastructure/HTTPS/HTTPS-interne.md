@@ -149,7 +149,7 @@ C'est l'équivalent, côté Linux, de la GPO `JCORP-Racine-CA` des postes Window
 
 La sonde du site passe en HTTPS, et une règle Grafana « Certificat du site bientôt expiré » prévient sur Discord **30 jours avant l'expiration** (mesure `probe_ssl_earliest_cert_expiry`, 825 jours restants le 4/12). Pour renouveler : `jcorp-ca.sh cert app01 …`, puis recopier `app01.crt`/`app01.key` dans le dossier de Traefik, qui les recharge seul.
 
-Les certificats LDAPS de DC01 et DC02 (valables jusqu'au 11 mars 2029) ne sont **pas** surveillés par cette alerte, qui ne sonde que les sites web.
+Depuis le 7 décembre 2026, la même règle, renommée « Certificat bientôt expiré », surveille aussi les certificats LDAPS de DC01 et DC02 (valables jusqu'au 11 mars 2029), par une sonde TLS sur le port 636 ([Supervision, étape 20](../Supervision/Grafana-Prometheus.md#étape-20--surveillance-des-certificats-ldaps-des-dc-ap-1)). Renouvellement : `certreq` sur le DC, puis `jcorp-ca.sh signe`.
 
 ## Limites
 

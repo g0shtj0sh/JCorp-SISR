@@ -78,6 +78,8 @@ Ce dossier accompagne la [procédure de supervision](../Grafana-Prometheus.md).
 | `72-alertes-liste-provisionnees-1.png` | Règles JCorp « Provisioned », état Normal (début de liste) | **Produite** |
 | `72-alertes-liste-provisionnees-2.png` | Fin de liste : 17 règles, dont la règle de disponibilité modifiable | **Produite** |
 | `73-alerte-service-ad-detail.png` | Règle Service AD arrêté : six services, Discord, origine Provisioning | **Produite** |
+| `74-cibles-ldaps-dc.png` | Job `ldaps-dc` : DC01 et DC02 sondés sur le port 636, UP | **Produite** le 7 décembre 2026 |
+| `75-alerte-certificats-site-et-dc.png` | Règle « Certificat bientôt expiré » : site + 2 DC, Discord | **Produite** le 7 décembre 2026 |
 
 Les captures `02` et `04` prouvent que les services fonctionnent et que les cibles sont déclarées, **pas** que Prometheus les collecte : c'est la capture `07` qui l'établira. La capture `05` documente une absence, pas une panne.
 
