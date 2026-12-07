@@ -24,12 +24,13 @@ Les captures redeviennent nécessaires **à partir de l'interface web**, qui ne 
 | `10-ticket-solution-cloture.png` | Solution enregistrée et ticket clos après correction | **Produite** |
 | `11-tableau-de-bord-tickets-reel.png` | Compteurs de tickets avec les vraies valeurs (1 ticket, clos), après coupure du mode démonstration | **Produite** le 7 décembre 2026 |
 | `12-actions-automatiques.png` | Tableau des actions automatiques et de leur dernière exécution | Non produite |
-| `13-ldap-formulaire.png` | Annuaire LDAP Active Directory configuré (compte `svc-glpi`, mot de passe masqué) | **Produite** le 7 décembre 2026 |
-| `14-ldap-test.png` | Test de l'annuaire : 5 étapes réussies, 42 entrées | **Produite** le 7 décembre 2026 |
+| `13-ldap-formulaire.png` | Annuaire LDAP Active Directory configuré en LDAPS (`ldaps://jcorp-dc01.ad.jcorp`, port 636, compte `svc-glpi`, mot de passe masqué) | **Produite** le 7 décembre 2026, refaite après le passage en LDAPS |
+| `14-ldap-test.png` | Test de l'annuaire en LDAPS : port 636, 5 étapes réussies, 42 entrées | **Produite** le 7 décembre 2026, refaite après le passage en LDAPS |
 | `15-tableau-de-bord-parc.png` | Tableau de bord du parc : 6 ordinateurs | **Produite** le 7 décembre 2026 |
 | `16-ordinateurs-inventories.png` | Liste des 6 ordinateurs inventoriés | **Produite** le 7 décembre 2026 |
 | `17-utilisateurs-ad.png` | Utilisateurs : salariés importés de l'AD (47 comptes au total) | **Produite** le 7 décembre 2026 |
 | `18-groupes-services-ad.png` | Les 17 groupes de l'AD | **Produite** le 7 décembre 2026 |
+| `19-ldaps-replicat.png` | Réplicat `JCORP-DC02` en LDAPS (`ldaps://jcorp-dc02.ad.jcorp:636`) | **Produite** le 7 décembre 2026 |
 
 ## Une capture qui illustre un piège plutôt qu'une réussite
 

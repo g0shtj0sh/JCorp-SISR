@@ -493,18 +493,16 @@ New-ADUser -Name 'svc-glpi' -SamAccountName 'svc-glpi' -UserPrincipalName 'svc-g
 
 | Champ | Valeur | Pourquoi |
 | --- | --- | --- |
-| Serveur | `10.2.101.10`, port `389` | `JCORP-DC01` |
+| Serveur | `10.2.101.10`, port `389` (passé en `ldaps://jcorp-dc01.ad.jcorp`, port `636`, le même jour : voir 2 bis) | `JCORP-DC01` |
 | BaseDN | `OU=Utilisateurs,DC=ad,DC=jcorp` | seuls les salariés, pas les comptes système |
 | Filtre | `(&(objectClass=user)(objectCategory=person)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))` | personnes uniquement, comptes désactivés exclus |
 | Compte | `svc-glpi@ad.jcorp` | lecture seule |
 | Identifiant / synchronisation | `samaccountname` / `objectguid` | l'identifiant Windows ; l'`objectGUID` ne change jamais, même si le compte est renommé |
-| Réplicat | `10.2.101.151` (`JCORP-DC02`) | GLPI interroge DC02 si DC01 est en panne |
+| Réplicat | `10.2.101.151` (`JCORP-DC02`), puis `ldaps://jcorp-dc02.ad.jcorp:636` | GLPI interroge DC02 si DC01 est en panne |
 
 ![Annuaire LDAP Active Directory dans GLPI](images/13-ldap-formulaire.png)
 
-**Test** (onglet *Tester*) : les 5 étapes réussissent et la recherche trouve **42 entrées**, exactement le nombre de salariés de l'AD.
-
-![Test de l'annuaire : connexion, liaison et 42 entrées trouvées](images/14-ldap-test.png)
+**Test** (onglet *Tester*) : les 5 étapes réussissent et la recherche trouve **42 entrées**, exactement le nombre de salariés de l'AD. La capture ci-dessous est celle du test refait après le passage en LDAPS (2 bis).
 
 **Import des comptes** :
 
@@ -519,6 +517,78 @@ Résultat : **42 importés**. GLPI compte maintenant 47 utilisateurs : les 42 sa
 **Services.** J'ai créé dans GLPI les 17 groupes de l'AD (`GG_Direction`, `GG_DSI`…), chacun relié à son groupe AD par son nom distinctif (`CN=GG_DSI,OU=Groupes,DC=ad,DC=jcorp`). Les groupes `GG_DSI` et `GG_Reseau_Systeme` peuvent recevoir des tickets (techniciens). **Écart :** la synchronisation LDAP n'a pas rempli les appartenances, car les comptes n'avaient pas changé depuis l'import. J'ai donc relevé les membres de chaque groupe dans l'AD (`Get-ADGroupMember`) et je les ai ajoutés à GLPI à partir de cette liste : **45 appartenances** pour 42 salariés (les 3 commerciaux ont aussi un groupe de fonction).
 
 ![Les 17 groupes de l'AD dans GLPI](images/18-groupes-services-ad.png)
+
+### 2 bis. Chiffrer le lien avec l'AD : LDAPS
+
+**Le problème.** En LDAP simple (port 389), GLPI s'identifie auprès de DC01 avec le compte `svc-glpi`, et son mot de passe circule **en clair** sur le VLAN 700. N'importe quelle machine du VLAN qui écoute le réseau peut le lire. **LDAPS** (port 636) transporte exactement les mêmes requêtes, mais dans une connexion chiffrée par TLS, comme HTTPS pour un site web. J'ai fait ce passage le 7 décembre 2026, en quatre temps.
+
+**1. Une demande de certificat faite sur chaque contrôleur.** Port 636 déjà ouvert, mais aucun certificat dans le magasin de l'ordinateur des DC : le chiffrement ne pouvait pas démarrer. Je n'ai pas fabriqué la clé sur SRV01 pour la copier ensuite. Chaque DC crée **sa propre clé**, non exportable, et n'envoie que la demande (CSR) : la clé privée ne quitte jamais le contrôleur. Fichier `C:\JCorp\ldaps\demande.inf` (ici sur DC01) :
+
+```ini
+[NewRequest]
+Subject = "CN=jcorp-dc01.ad.jcorp, O=JCorp"
+KeyLength = 2048
+KeySpec = 1
+KeyUsage = 0xa0
+MachineKeySet = TRUE
+Exportable = FALSE
+ProviderName = "Microsoft RSA SChannel Cryptographic Provider"
+RequestType = PKCS10
+[EnhancedKeyUsageExtension]
+OID=1.3.6.1.5.5.7.3.1
+[Extensions]
+2.5.29.17 = "{text}"
+_continue_ = "dns=jcorp-dc01.ad.jcorp&"
+_continue_ = "dns=ad.jcorp"
+```
+
+```powershell
+certreq -new C:\JCorp\ldaps\demande.inf C:\JCorp\ldaps\demande.csr
+```
+
+`MachineKeySet` range la clé dans le magasin de l'ordinateur (et non de l'utilisateur), là où le service AD la cherche. `OID=1.3.6.1.5.5.7.3.1` correspond à « Authentification du serveur ». Le nom complet `jcorp-dc01.ad.jcorp` est celui que GLPI contrôlera. Même chose sur DC02, avec `jcorp-dc02.ad.jcorp`.
+
+**2. La signature par l'autorité JCorp, sur SRV01.** J'ai ajouté au script de l'autorité un mode `signe`, qui signe une demande venue d'une autre machine en reprenant les noms DNS écrits dedans ([`jcorp-ca.sh`](../HTTPS/scripts/jcorp-ca.sh), voir [HTTPS interne](../HTTPS/HTTPS-interne.md)) :
+
+```bash
+jcorp-ca.sh signe dc01 dc01.csr
+jcorp-ca.sh signe dc02 dc02.csr
+```
+
+Résultat : `CN=jcorp-dc01.ad.jcorp` et `CN=jcorp-dc02.ad.jcorp`, noms `jcorp-dc0X.ad.jcorp` + `ad.jcorp`, valables jusqu'au 11 mars 2029 (825 jours).
+
+**3. L'installation sur chaque DC.** `certreq -accept` réunit le certificat signé et la clé restée sur la machine. Ensuite, je demande au service AD de recharger son certificat, ce qui évite un redémarrage :
+
+```powershell
+certreq -accept -machine C:\JCorp\ldaps\signe.crt
+$r = [ADSI]'LDAP://localhost/RootDSE'; $r.Put('renewServerCertificate', 1); $r.SetInfo()
+```
+
+Contrôle : le certificat apparaît dans `Cert:\LocalMachine\My` avec `HasPrivateKey = True`. Depuis un autre serveur, `openssl s_client -connect 10.2.101.10:636 -verify_hostname jcorp-dc01.ad.jcorp -CAfile jcorp-ca.crt` répond `Verification: OK` en TLS 1.2. Même résultat pour DC02.
+
+**4. Le changement dans GLPI.** SRV01 fait déjà confiance à « JCorp Root CA », puisque l'autorité est installée sur lui depuis l'[HTTPS interne](../HTTPS/HTTPS-interne.md). Il résout aussi `jcorp-dc01.ad.jcorp` et `jcorp-dc02.ad.jcorp`. Dans *Configuration > Authentification > Annuaires LDAP* :
+
+| Champ | Avant | Après |
+| --- | --- | --- |
+| Serveur | `10.2.101.10`, port `389` | `ldaps://jcorp-dc01.ad.jcorp`, port `636` |
+| Réplicat | `10.2.101.151:389` | `ldaps://jcorp-dc02.ad.jcorp:636` (ancien réplicat supprimé) |
+
+On met un **nom**, et non une adresse IP, parce que le certificat est établi pour un nom. GLPI vérifie que le nom demandé figure dans le certificat. Avec `10.2.101.10`, la vérification échouerait.
+
+![Annuaire LDAP en LDAPS dans GLPI](images/13-ldap-formulaire.png)
+
+![Réplicat JCORP-DC02 en LDAPS](images/19-ldaps-replicat.png)
+
+**Vérifié le 7 décembre 2026 :**
+- onglet *Tester* : « Connexion à jcorp-dc01.ad.jcorp sur le port 636 réussie », liaison du compte `svc-glpi` réussie, **42 entrées trouvées** ;
+- bouton *Tester* du réplicat DC02 : « Test réussi » ;
+- synchronisation `ldap:synchronize_users` lancée depuis SRV01 : pendant qu'elle tournait, la seule connexion ouverte vers un DC était `10.2.101.10:636`, aucune vers le port 389. Résultat : 0 importé, 0 erreur, ce qui est attendu puisque les 42 salariés étaient déjà là.
+
+![Test de l'annuaire en LDAPS : port 636, liaison et 42 entrées trouvées](images/14-ldap-test.png)
+
+**Non testé :** la connexion à GLPI d'un salarié avec son mot de passe AD (elle utilise le même lien LDAPS).
+
+**Ce que je n'ai pas changé :** le port 389 reste ouvert sur les DC. Les postes Windows et les services du domaine s'en servent avec Kerberos, qui protège déjà leurs échanges. Fermer ce port casserait le domaine. Seul GLPI, qui s'identifie avec un mot de passe simple, avait besoin de LDAPS.
 
 ### 3. Inventorier tout le parc
 
@@ -583,6 +653,7 @@ Le compteur « Logiciels » (environ 2 000) est lui aussi réel : c'est la somme
 | Auteur de la solution | le technicien attributaire | `glpi`, super-administrateur | Non |
 | Tableau de bord | indicateurs reflétant le parc | démonstration le 12 novembre ; vraies valeurs (1 ticket, 6 ordinateurs) après `is_demo_dashboards = 0` le 7 décembre 2026 | Oui, au 7 décembre |
 | Annuaire LDAP | test de connexion réussi | 5 étapes réussies, 42 entrées trouvées | Oui |
+| Lien LDAP chiffré | GLPI joint les DC en LDAPS, certificat vérifié | port 636 sur DC01 et DC02, `Verification: OK`, test GLPI et réplicat réussis, aucune connexion sur le 389 pendant la synchronisation | Oui, au 7 décembre |
 | Import des salariés | autant de comptes que dans l'AD | 42 importés, 42 dans `OU=Utilisateurs` | Oui |
 | Services | groupes de l'AD dans GLPI | 17 groupes, 45 appartenances | Oui, appartenances ajoutées à partir de l'AD |
 | Parc inventorié | toutes les machines qui acceptent un agent | 6 ordinateurs ; NAS non inventorié | Oui, sauf le NAS |
@@ -619,6 +690,7 @@ Le fait que ces comptes soient livrés actifs avec des identifiants publics est 
 - [x] Appliquer le tag `JCorp` à l'agent, resté vide. *Fait le 7 décembre 2026, sur les 6 agents.*
 - [x] Afficher les vraies données dans le tableau de bord. *Mode démonstration coupé le 7 décembre 2026.*
 - [x] Relier GLPI à l'Active Directory. *42 salariés et 17 groupes importés le 7 décembre 2026.*
+- [x] Chiffrer le lien avec l'AD (LDAPS). *Fait le 7 décembre 2026 : certificats JCorp sur DC01 et DC02, port 636.*
 - [x] Inventorier tout le parc. *6 machines le 7 décembre 2026, dont le poste Windows 11 par GPO ; NAS non inventorié.*
 - [x] Créer l'enregistrement DNS `glpi.ad.jcorp` sur `JCORP-DC01` et vérifier l'accès par ce nom. *Fait le 4 décembre 2026 avec le HTTPS interne.*
 - [ ] Restreindre le dépôt d'inventaire, aujourd'hui sans authentification.
@@ -627,7 +699,7 @@ Le fait que ces comptes soient livrés actifs avec des identifiants publics est 
 
 **HTTPS depuis le 4 décembre 2026.** `https://glpi.ad.jcorp` utilise un certificat de l'autorité interne JCorp ([HTTPS interne](../HTTPS/HTTPS-interne.md)). L'adresse `http://10.2.101.153` reste ouverte pour les agents d'inventaire.
 
-**Le lien LDAP n'est pas chiffré.** GLPI lit l'annuaire en LDAP simple (port 389) : le mot de passe de `svc-glpi` circule en clair sur le VLAN 700. En entreprise, on passerait en LDAPS (port 636).
+**Lien LDAP chiffré depuis le 7 décembre 2026.** GLPI lit l'annuaire en LDAPS (port 636, étape 11, 2 bis). Les certificats des DC expirent le 11 mars 2029 : aucune alerte ne surveille cette date, contrairement au site Checkpoint. Il faudra les renouveler avant (`certreq` sur le DC, puis `jcorp-ca.sh signe`).
 
 **Aucune sauvegarde n'est en place.** Ni la base ni les fichiers de GLPI ne sont sauvegardés, conformément au périmètre du projet qui exclut le chantier global de sauvegarde et restauration. C'est une limite à connaître : une perte de la VM 705 entraînerait la perte de l'inventaire et des tickets.
 

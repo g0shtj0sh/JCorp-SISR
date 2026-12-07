@@ -32,7 +32,11 @@ Script : [`scripts/jcorp-ca.sh`](scripts/jcorp-ca.sh), copié dans `/usr/local/s
 jcorp-ca.sh init                                              # autorité racine, 10 ans
 jcorp-ca.sh cert app01 checkpoint.ad.jcorp dokploy.ad.jcorp   # certificat de JCORP-APP01
 jcorp-ca.sh cert srv01 glpi.ad.jcorp grafana.ad.jcorp         # certificat de JCORP-SRV01
+jcorp-ca.sh signe dc01 dc01.csr                               # 7/12 : LDAPS de JCORP-DC01 (demande faite sur le DC)
+jcorp-ca.sh signe dc02 dc02.csr                               # 7/12 : LDAPS de JCORP-DC02
 ```
+
+Le mode `signe` a été ajouté le 7 décembre 2026 pour le LDAPS des contrôleurs de domaine ([GLPI, étape 11, 2 bis](../GLPI/GLPI.md)). La demande (CSR) est créée sur le DC par `certreq`, donc **la clé privée du DC ne passe jamais par SRV01**. Le script reprend les noms DNS écrits dans la demande.
 
 Ce que font les commandes `openssl` du script :
 
@@ -144,6 +148,8 @@ C'est l'équivalent, côté Linux, de la GPO `JCORP-Racine-CA` des postes Window
 ## Surveillance de l'expiration
 
 La sonde du site passe en HTTPS, et une règle Grafana « Certificat du site bientôt expiré » prévient sur Discord **30 jours avant l'expiration** (mesure `probe_ssl_earliest_cert_expiry`, 825 jours restants le 4/12). Pour renouveler : `jcorp-ca.sh cert app01 …`, puis recopier `app01.crt`/`app01.key` dans le dossier de Traefik, qui les recharge seul.
+
+Les certificats LDAPS de DC01 et DC02 (valables jusqu'au 11 mars 2029) ne sont **pas** surveillés par cette alerte, qui ne sonde que les sites web.
 
 ## Limites
 
