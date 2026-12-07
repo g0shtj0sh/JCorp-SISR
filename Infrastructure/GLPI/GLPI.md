@@ -622,7 +622,7 @@ Fait le 7 décembre 2026. **SNMP** est le protocole qui sert à interroger un é
 | Réglage | Valeur |
 | --- | --- |
 | Version | SNMP v2c, en lecture seule (TrueNAS ne permet pas d'écrire par SNMP) |
-| Communauté | une chaîne aléatoire `jcorp-…` qui remplace `public` ; non reproduite ici, gardée dans le coffre de mots de passe |
+| Communauté | le mot de passe commun du labo, publié dans le [README](../../README.md) comme partout dans le projet (choix assumé : un seul mot de passe pour faciliter la navigation du jury) ; il remplace `public` |
 | Lieu / contact | `JCorp - Proxmox pve, VM 704` / Joshua Melgar |
 | Service | démarré et lancé au démarrage du NAS |
 
