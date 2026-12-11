@@ -22,6 +22,7 @@ Dans le [scénario RedOne](https://docs.google.com/document/d/13dC98HuGbrRNXuTOo
 | Serveur de services AP 1 | VM 705, `JCORP-SRV01`, Debian 13, IP fixe `10.2.101.153/24`, pont `vmbr2` et VLAN 700, créée et contrôlée le 12 novembre 2026, non jointe au domaine ; GLPI, Prometheus, Grafana, HTTPS par Apache (`glpi.ad.jcorp`, `grafana.ad.jcorp`) |
 | Serveur d'hébergement AP 2 | VM 706, `JCORP-APP01`, Debian 13, IP fixe `10.2.101.154/24`, pont `vmbr2` et VLAN 700, créée et contrôlée le 12 novembre 2026, non jointe au domaine ; Docker, Dokploy, site Checkpoint (`checkpoint.ad.jcorp`) et serveurs de jeu |
 | DHCP | Rôle installé sur `JCORP-DC01`, pool `10.2.101.11` à `10.2.101.150` |
+| WSUS | Rôle installé sur `JCORP-DC01` le 11 décembre 2026, `http://jcorp-dc01.ad.jcorp:8530` ([procédure](WSUS/WSUS.md)) |
 | Passerelle du premier serveur | `10.2.101.1` |
 
 J'ai relié la carte réseau de la VM au pont `vmbr2`, lui-même relié à l'interface physique `eno3`. Au départ, la carte n'avait pas de tag VLAN et la VM ne joignait pas sa passerelle. J'ai ajouté le tag **700** à la carte réseau ; le ping vers **`10.2.101.1`** répond maintenant sans perte. La segmentation complète entre les autres réseaux n'est pas retenue pour cette réalisation.

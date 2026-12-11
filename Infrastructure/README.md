@@ -6,13 +6,14 @@ Je regroupe ici les configurations techniques de mon projet JCorp, communes aux 
 | --- | --- | --- |
 | [Feuille de route](Feuille-de-route.md) | Ordre AP 1/AP 2, ressources et décisions | **Terminée** — étapes 1 à 8 réalisées |
 | [Création des VM Linux](VM%20Linux/Creation-des-VM-Linux.md) | VM 705 `JCORP-SRV01` et 706 `JCORP-APP01`, image cloud, cloud-init et recette | Réalisée et vérifiée |
-| [GLPI](GLPI/GLPI.md) | Inventaire et assistance, AP 1 | **Terminé** — GLPI 11.0.13, inventaire et cycle de ticket démontrés |
+| [GLPI](GLPI/GLPI.md) | Inventaire et assistance, AP 1 | **Terminé** — GLPI 11.0.13 (11.0.14 depuis le 11 décembre 2026), inventaire et cycle de ticket démontrés |
 | [Grafana et Prometheus](Supervision/Grafana-Prometheus.md) | Supervision commune aux deux AP | **Installés le 19 novembre 2026**, alerte testée ; étendus à l'AP 2 le 3 décembre 2026 (site, conteneurs, serveurs de jeu) |
-| [Dokploy](Dokploy/Dokploy.md) | Déploiement du site et de sa base, AP 2 | **Installé le 26 novembre 2026** (v0.31.4) ; site et base déployés, mise à jour automatique à chaque commit |
+| [Dokploy](Dokploy/Dokploy.md) | Déploiement du site et de sa base, AP 2 | **Installé le 26 novembre 2026** (v0.31.4, v0.31.11 depuis le 11 décembre 2026) ; site et base déployés, mise à jour automatique à chaque commit |
 | [TrueNAS](TrueNAS/TrueNAS.md) | VM 704, stockage, jonction AD, partage Commun et lecteur S: par GPO | Opérationnel |
 | [Postes utilisateurs](Postes%20utilisateurs/Postes-utilisateurs.md) | Windows 11 et Debian joints au domaine, connexions AD validées | Opérationnels |
 | [Architecture du réseau](Architecture-du-reseau.md) | Plages IP, VLAN, pont Proxmox et machines virtuelles | À jour |
 | [HTTPS interne](HTTPS/HTTPS-interne.md) | Autorité JCorp Root CA, certificats de APP01 et SRV01, confiance des postes Windows (GPO) et Debian | **Réalisé le 4 décembre 2026**, poste Debian le 5 décembre |
+| [WSUS](WSUS/WSUS.md) | Mises à jour Windows centralisées sur `JCORP-DC01`, GPO `JCORP-Postes-WSUS` et `JCORP-Serveurs-WSUS`, AP 1 | **Installé le 11 décembre 2026**, tout le parc mis à jour le même jour |
 | [Active Directory, GPO, DHCP et contrôleurs de domaine](Active%20Directory/Active-Directory-GPO-DHCP-Controleurs-de-domaine.md) | Domaine, DNS, OU, comptes, DHCP, GPO et second contrôleur | Opérationnel |
 
 ## Périmètre et avancement retenus
