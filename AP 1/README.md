@@ -4,7 +4,7 @@
 
 Le dossier [RedOne](https://docs.google.com/document/d/13dC98HuGbrRNXuTOotnaGaNbwyVlJhWZ/edit) sert de référence métier. Pour JCorp, je retiens une infrastructure simple sur Proxmox : un réseau VLAN 700, deux contrôleurs de domaine, DNS, DHCP, les comptes et groupes, les GPO, un poste Windows, un poste Debian et un NAS.
 
-Le périmètre est complété par GLPI pour l'inventaire et le support, Grafana/Prometheus pour la supervision, puis WSUS pour les mises à jour Windows. La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus.
+Le périmètre est complété par GLPI pour l'inventaire et le support, Grafana/Prometheus pour la supervision, puis, après le dépôt des fiches E6, WSUS pour les mises à jour Windows (hors évaluation). La segmentation complète, le chantier global de sauvegarde/restauration et les autres applications métier restent exclus.
 
 ## Documentation
 
@@ -16,7 +16,7 @@ Le périmètre est complété par GLPI pour l'inventaire et le support, Grafana/
 | [TrueNAS](../Infrastructure/TrueNAS/TrueNAS.md) | Stockage, jonction AD, partage Commun, permissions et lecteur S: | Terminé |
 | [GLPI](../Infrastructure/GLPI/GLPI.md) | Inventaire du poste pilote et cycle de ticket | **Terminé** — serveur, inventaire et ticket démontrés ; données réelles de l'AD et parc complet (6 machines) depuis le 7 décembre 2026 |
 | [Grafana et Prometheus](../Infrastructure/Supervision/Grafana-Prometheus.md) | Tableaux de bord et alerte testée | **Réalisé le 19 novembre 2026** |
-| [WSUS et mises à jour du parc](../Infrastructure/WSUS/WSUS.md) | Mises à jour Windows centralisées sur `JCORP-DC01`, GPO des postes et des serveurs, mise à jour de toutes les machines | **Réalisé le 11 décembre 2026** |
+| [WSUS et mises à jour du parc](../Infrastructure/WSUS/WSUS.md) | Mises à jour Windows centralisées sur `JCORP-DC01`, GPO des postes et des serveurs, mise à jour de toutes les machines | **Réalisé le 11 décembre 2026**, après le dépôt des fiches E6 (hors évaluation) |
 | [Feuille de route](../Infrastructure/Feuille-de-route.md) | Ordre des étapes, ressources et décisions | Terminée |
 | [Création des VM Linux](../Infrastructure/VM%20Linux/Creation-des-VM-Linux.md) | VM 705 `JCORP-SRV01` et 706 `JCORP-APP01` | Réalisée et vérifiée |
 | [Postes utilisateurs](../Infrastructure/Postes%20utilisateurs/Postes-utilisateurs.md) | Installation et configuration des clients | Windows et Debian opérationnels |
@@ -52,6 +52,8 @@ GLPI/MariaDB et Grafana/Prometheus sont regroupés dans une seule VM Linux de se
 Le socle est terminé, les deux VM sont en place, et **l'AP 1 est bouclée** : inventaire GLPI et cycle de ticket démontrés le 12 novembre 2026, supervision Prometheus/Grafana installée et validée par une panne simulée le 19 novembre 2026 ([procédure](../Infrastructure/Supervision/Grafana-Prometheus.md)). La suite se joue en AP 2 avec Dokploy.
 
 ## WSUS et mises à jour du parc (11 décembre 2026)
+
+> **Ajouté après le dépôt de mes fiches E6.** WSUS et la mise à jour du parc datent du 11 décembre 2026, après l'envoi des fiches de l'épreuve E6. Ils ne font donc **pas partie de la réalisation présentée au jury** et ne sont pas à prendre en compte pour l'évaluation : c'est un prolongement de l'AP 1, fait pour continuer à faire vivre l'infrastructure.
 
 - [x] Installer WSUS sur `JCORP-DC01` (sans VM dédiée, comme dans les autres infrastructures de ma classe) : catalogue Windows 11 et Server 2022, mises à jour critiques et de sécurité, synchronisation chaque nuit à 1 h. *560 mises à jour synchronisées, 555 approuvées automatiquement pour les postes.*
 - [x] Ranger les machines par GPO : `JCORP-Postes-WSUS` (groupe `Postes`, installation automatique) et `JCORP-Serveurs-WSUS` (groupe `Serveurs`, installation lancée par moi). *DC01, DC02 et le poste Windows 11 inscrits dans le bon groupe.*

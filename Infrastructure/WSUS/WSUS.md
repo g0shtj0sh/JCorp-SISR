@@ -2,6 +2,8 @@
 
 **AP 1 — installé le 11 décembre 2026.** WSUS complète la partie « gestion du parc » de l'AP 1, à côté de GLPI (inventaire) et de Grafana/Prometheus (supervision). WSUS (*Windows Server Update Services*) est le rôle de Windows Server qui sert de point unique pour les mises à jour Windows : les machines du domaine lui demandent ce qu'elles doivent installer, et c'est moi qui choisis, depuis la console WSUS, quelles mises à jour sont autorisées.
 
+> **Ajouté après le dépôt de mes fiches E6.** WSUS et la mise à jour du parc datent du 11 décembre 2026, après l'envoi des fiches de l'épreuve E6. Ils ne font donc **pas partie de la réalisation présentée au jury** et ne sont pas à prendre en compte pour l'évaluation : c'est un prolongement de l'AP 1, fait pour continuer à faire vivre l'infrastructure.
+
 | Élément | Valeur |
 | --- | --- |
 | Serveur | `JCORP-DC01` (VM 700, `10.2.101.10`) |

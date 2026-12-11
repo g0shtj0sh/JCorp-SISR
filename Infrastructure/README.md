@@ -13,7 +13,7 @@ Je regroupe ici les configurations techniques de mon projet JCorp, communes aux 
 | [Postes utilisateurs](Postes%20utilisateurs/Postes-utilisateurs.md) | Windows 11 et Debian joints au domaine, connexions AD validées | Opérationnels |
 | [Architecture du réseau](Architecture-du-reseau.md) | Plages IP, VLAN, pont Proxmox et machines virtuelles | À jour |
 | [HTTPS interne](HTTPS/HTTPS-interne.md) | Autorité JCorp Root CA, certificats de APP01 et SRV01, confiance des postes Windows (GPO) et Debian | **Réalisé le 4 décembre 2026**, poste Debian le 5 décembre |
-| [WSUS](WSUS/WSUS.md) | Mises à jour Windows centralisées sur `JCORP-DC01`, GPO `JCORP-Postes-WSUS` et `JCORP-Serveurs-WSUS`, AP 1 | **Installé le 11 décembre 2026**, tout le parc mis à jour le même jour |
+| [WSUS](WSUS/WSUS.md) | Mises à jour Windows centralisées sur `JCORP-DC01`, GPO `JCORP-Postes-WSUS` et `JCORP-Serveurs-WSUS`, AP 1 | **Installé le 11 décembre 2026**, tout le parc mis à jour le même jour ; ajouté après le dépôt des fiches E6, hors évaluation |
 | [Active Directory, GPO, DHCP et contrôleurs de domaine](Active%20Directory/Active-Directory-GPO-DHCP-Controleurs-de-domaine.md) | Domaine, DNS, OU, comptes, DHCP, GPO et second contrôleur | Opérationnel |
 
 ## Périmètre et avancement retenus
