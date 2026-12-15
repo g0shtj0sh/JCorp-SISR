@@ -51,4 +51,6 @@ Objectif : que JCORP-DC02 (`10.2.101.151`) soit surveillé comme JCORP-DC01, pou
 
   ![Section DNS de JCORP-DC02](images/09-grafana-section-dns-dc02.png)
 
+  ![Historique des versions du tableau](images/10-grafana-versions-tableau.png)
+
 - [x] Port 9182 : seule l'adresse de SRV01 est autorisée par la règle (étendue ci-dessus) ; SRV01 lit bien les mesures (cible UP).
