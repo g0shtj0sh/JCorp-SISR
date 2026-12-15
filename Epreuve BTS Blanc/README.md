@@ -27,6 +27,6 @@ Règle : d'abord ce qui bloque l'entreprise (urgent), puis la sécurité, puis l
 | 2 | [Mission 1 : superviser JCORP-DC02](Mission-1-Superviser-DC02.md) | Urgent | une panne DNS sur DC02 passerait inaperçue ; les missions 2 et bonus s'appuient dessus | ~20 min | Fait |
 | 3 | [Mission 2 : alerte « Service Windows arrêté »](Mission-2-Alerte-Service-Windows.md) | Urgent | être prévenu d'une panne de service, sur tous les serveurs Windows | ~15 min | Fait (1 écart) |
 | 4 | [Mission 3 : GLPI, catégorie « Serveurs »](Mission-3-GLPI-Categorie-Serveurs.md) | Demande | les tickets attendent mais rien n'est en panne | ~10 min | Fait |
-| 5 | [Bonus : sonde GLPI](Bonus-Sonde-GLPI.md) | Amélioration | facultatif, seulement s'il reste du temps | ~7 min | À faire |
+| 5 | [Bonus : sonde GLPI](Bonus-Sonde-GLPI.md) | Amélioration | facultatif, seulement s'il reste du temps | ~7 min | Non fait (temps) |
 
 Chaque tâche est documentée avec ce qui était **prévu**, ce que j'ai **réalisé**, et ce que j'ai **vérifié** (capture à l'appui). Une tâche non terminée est présentée avec son point de blocage et la piste de résolution envisagée.

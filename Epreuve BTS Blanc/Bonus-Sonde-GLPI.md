@@ -1,6 +1,6 @@
 # Bonus - Sonde Blackbox sur GLPI et alerte « GLPI injoignable »
 
-**État : à faire (si le temps le permet).**
+**État : non fait (manque de temps).** Point de blocage : le temps, l'heure étant consacrée aux missions prioritaires. Piste de résolution : celle décrite ci-dessous (environ 7 minutes).
 
 Blackbox Exporter teste un service **de l'extérieur**, comme un utilisateur : il ouvre l'adresse et vérifie la réponse. Il surveille déjà le site Checkpoint et les certificats LDAPS.
 

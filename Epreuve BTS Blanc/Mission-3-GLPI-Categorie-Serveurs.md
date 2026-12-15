@@ -1,6 +1,6 @@
 # Mission 3 - GLPI : catégorie « Serveurs » et règle métier
 
-**État : réalisé le 15/12/2026 (15 h 05 - 15 h 13) ; vérification en cours.**
+**État : réalisé le 15/12/2026 (15 h 05 - 15 h 13) ; vérifié (priorité à corriger).**
 
 Objectif : un ticket de la catégorie « Serveurs » est attribué automatiquement au groupe des techniciens, avec une priorité haute, sans que personne n'intervienne.
 
@@ -27,5 +27,9 @@ Objectif : un ticket de la catégorie « Serveurs » est attribué automatiqueme
 - [x] Statut **En cours (Attribué)** dès la création, sans intervention : la règle a attribué le ticket.
 
   ![Ticket du salarié](images/17-glpi-ticket-salarie.png)
+
+- [x] Acteurs : demandeur **Fernandes Joshua**, **Attribué à : GG_DSI**, ajouté par la règle.
+
+  ![Ticket attribué à GG_DSI](images/18-glpi-ticket-attribue-gg-dsi.png)
 
 - Priorité observée : **Très haute** (au lieu de « Haute » demandée) : j'avais choisi la mauvaise valeur dans l'action de la règle. Correction : action *Priorité → Haute*.
