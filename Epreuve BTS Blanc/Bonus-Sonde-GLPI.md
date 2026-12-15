@@ -1,6 +1,10 @@
 # Bonus - Sonde Blackbox sur GLPI et alerte « GLPI injoignable »
 
-**État : non fait (manque de temps).** Point de blocage : le temps, l'heure étant consacrée aux missions prioritaires. Piste de résolution : celle décrite ci-dessous (environ 7 minutes).
+**État : partiellement fait.** L'alerte « GLPI injoignable » est créée dans Grafana (dossier JCorp, envoi Discord, déclenchement si `probe_success{job="glpi-site"}` vaut 0 pendant 1 minute). La sonde n'est pas encore ajoutée dans Prometheus.
+
+**Point de blocage :** plus d'accès au système de JCORP-SRV01 en fin d'épreuve : l'agent QEMU de la VM ne répond plus et la connexion en console est refusée.
+
+**Piste de résolution :** retrouver l'accès (mot de passe du compte local réinitialisé depuis le menu GRUB en mode de dépannage, ou relance du service `qemu-guest-agent`), puis dupliquer le job `checkpoint-site` de `/etc/prometheus/prometheus.yml` en `glpi-site` avec la cible `https://glpi.ad.jcorp/`, contrôler avec `promtool` et redémarrer Prometheus. L'alerte fonctionnera alors sans autre modification.
 
 Blackbox Exporter teste un service **de l'extérieur**, comme un utilisateur : il ouvre l'adresse et vérifie la réponse. Il surveille déjà le site Checkpoint et les certificats LDAPS.
 
