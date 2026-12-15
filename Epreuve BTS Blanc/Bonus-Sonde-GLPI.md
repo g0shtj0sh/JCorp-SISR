@@ -1,6 +1,8 @@
 # Bonus - Sonde Blackbox sur GLPI et alerte « GLPI injoignable »
 
-**État : partiellement fait.** L'alerte « GLPI injoignable » est créée dans Grafana (dossier JCorp, envoi Discord, déclenchement si `probe_success{job="glpi-site"}` vaut 0 pendant 1 minute). La sonde n'est pas encore ajoutée dans Prometheus.
+**État : partiellement fait.** L'alerte « GLPI injoignable » est créée dans Grafana (dossier JCorp, envoi Discord, déclenchement si `probe_success{job="glpi-site"}` vaut 0 pendant 1 minute). La sonde n'est pas encore ajoutée dans Prometheus : la règle affiche donc **No data** (aucune mesure `glpi-site` pour l'instant), ce qui confirme qu'elle attend la sonde.
+
+![Règle GLPI injoignable en attente de la sonde](images/19-grafana-alerte-glpi-injoignable.png)
 
 **Point de blocage :** plus d'accès au système de JCORP-SRV01 en fin d'épreuve : l'agent QEMU de la VM ne répond plus et la connexion en console est refusée.
 
