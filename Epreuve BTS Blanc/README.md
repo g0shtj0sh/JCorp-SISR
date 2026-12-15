@@ -23,7 +23,7 @@ Règle : d'abord ce qui bloque l'entreprise (urgent), puis la sécurité, puis l
 
 | Rang | Tâche | Priorité | Pourquoi | Durée prévue | État |
 |---|---|---|---|---|---|
-| 1 | [Contrainte : snapshots](Contrainte-Snapshots.md) | Sécurité | imposé avant toute modification, permet de revenir en arrière | ~3 min | À faire |
+| 1 | [Contrainte : snapshots](Contrainte-Snapshots.md) | Sécurité | imposé avant toute modification, permet de revenir en arrière | ~3 min | Fait |
 | 2 | [Mission 1 : superviser JCORP-DC02](Mission-1-Superviser-DC02.md) | Urgent | une panne DNS sur DC02 passerait inaperçue ; les missions 2 et bonus s'appuient dessus | ~20 min | À faire |
 | 3 | [Mission 2 : alerte « Service Windows arrêté »](Mission-2-Alerte-Service-Windows.md) | Urgent | être prévenu d'une panne de service, sur tous les serveurs Windows | ~15 min | À faire |
 | 4 | [Mission 3 : GLPI, catégorie « Serveurs »](Mission-3-GLPI-Categorie-Serveurs.md) | Demande | les tickets attendent mais rien n'est en panne | ~10 min | À faire |
